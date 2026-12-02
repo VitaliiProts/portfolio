@@ -7,9 +7,9 @@ import { CrisisBar } from '@/components/CrisisBar';
 import { Footer } from '@/components/Footer';
 import { GoogleTag } from '@/components/GoogleTag';
 import { Header } from '@/components/Header';
-import { ScrollToSection } from '@/components/ScrollToSection';
 import { StickyCta } from '@/components/StickyCta';
 import { TelegramClickTracker } from '@/components/TelegramClickTracker';
+import { shareImage } from '@/lib/metadata';
 import { site, titleSuffix } from '@/lib/site';
 import './globals.css';
 
@@ -69,20 +69,13 @@ export const metadata: Metadata = {
     title: `Психолог з РХП — ${site.shortName}`,
     description:
       'Терапія РХП, тривоги та панічних атак. Онлайн і Київ. Конфіденційно. Запис у Telegram.',
-    images: [
-      {
-        url: site.ogImage,
-        width: 933,
-        height: 1400,
-        alt: `Психолог ${site.shortName} — фахівець з РХП`,
-      },
-    ],
+    images: [shareImage],
   },
   twitter: {
     card: 'summary_large_image',
     title: `Психолог з РХП — ${site.shortName}`,
     description: 'Терапія РХП, тривоги та панічних атак. Онлайн і Київ. Запис у Telegram.',
-    images: [site.ogImage],
+    images: [shareImage.url],
   },
   // Іконки не оголошуємо тут навмисно: їх підхоплюють файлові конвенції
   // (app/icon.svg, app/apple-icon.png, app/favicon.ico). Явний `icons`
@@ -113,7 +106,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <StickyCta />
         <Footer />
         <CrisisBar />
-        <ScrollToSection />
         <TelegramClickTracker />
         <GoogleTag />
         <Amplitude />

@@ -2,22 +2,16 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { JsonLd } from '@/components/JsonLd';
 import { buildTestsHubJsonLd } from '@/lib/jsonLd';
+import { pageMetadata } from '@/lib/metadata';
 import { questionsLabel, testPath, tests } from '@/lib/tests';
 import styles from './page.module.css';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/tests',
   title: 'Психологічні тести онлайн — тривога, депресія, РХП',
   description:
     'Сім безкоштовних психологічних тестів: тривожність, депресія, ОКР, стрес, компульсивне переїдання, тип привʼязаності, РХП. Без реєстрації, з поясненням результату.',
-  alternates: { canonical: '/tests' },
-  openGraph: {
-    type: 'website',
-    url: '/tests',
-    title: 'Психологічні тести онлайн — безкоштовно й без реєстрації',
-    description:
-      'Тривожність, депресія, ОКР, стрес, переїдання, тип привʼязаності, РХП — сім валідованих методик із поясненням результату.',
-  },
-};
+});
 
 export default function TestsPage() {
   return (

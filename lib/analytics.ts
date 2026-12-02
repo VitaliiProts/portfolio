@@ -26,7 +26,8 @@ export type TelegramCtaSource =
   | 'pricing_teen_pair'
   | 'test_result_cta'
   | 'topic_cta'
-  | 'article_cta';
+  | 'article_cta'
+  | 'about_cta';
 
 export type TelegramCtaSection =
   | 'hero'
@@ -37,7 +38,8 @@ export type TelegramCtaSection =
   | 'pricing'
   | 'test'
   | 'topic'
-  | 'article';
+  | 'article'
+  | 'about';
 
 /**
  * Секція поруч із конкретною кнопкою: дає розріз «звідки приходять заявки» без
@@ -59,6 +61,7 @@ const ctaSection: Record<TelegramCtaSource, TelegramCtaSection> = {
   test_result_cta: 'test',
   topic_cta: 'topic',
   article_cta: 'article',
+  about_cta: 'about',
 };
 
 function normalizeAdsId(value: string | undefined): string | undefined {

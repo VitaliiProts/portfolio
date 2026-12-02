@@ -1,6 +1,6 @@
 import { articlePath, articlesHubPath, visibleArticles } from '@/lib/articles';
 import { credentials, faq, plans, topics } from '@/lib/content';
-import { formatPrice, prices, site } from '@/lib/site';
+import { aboutPath, formatPrice, prices, site } from '@/lib/site';
 import { questionsLabel, testPath, tests, testsHubPath } from '@/lib/tests';
 import { topicPath, visibleTopics } from '@/lib/topics';
 
@@ -60,6 +60,7 @@ function buildLlmsTxt(): string {
     '## Сторінки',
     '',
     `- [Головна](${url('/')}): послуги, кваліфікація, ціни, відгуки та відповіді на часті запитання.`,
+    `- [Про мене](${url(aboutPath)}): освіта, досвід, супервізія, сертифікати й підхід до роботи.`,
     `- [Психологічні тести](${url(
       testsHubPath,
     )}): добірка безкоштовних скринінгових методик із поясненням результату.`,

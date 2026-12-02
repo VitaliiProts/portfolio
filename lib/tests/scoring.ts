@@ -145,3 +145,39 @@ function resolveStyle(
 export function resultBands(result: TestResult): Record<string, string> {
   return Object.fromEntries(result.scales.map((scale) => [scale.id, scale.band.id]));
 }
+
+export type ScaleGuide = {
+  id: string;
+  title: string;
+  /** Діапазони балів словами: «0–4», «15–21». */
+  ranges: readonly { id: string; range: string; label: string; text: string }[];
+};
+
+function formatScore(value: number): string {
+  return value.toLocaleString('uk-UA', { maximumFractionDigits: 1 });
+}
+
+/**
+ * Таблиця «бали → рівень» для статичного тексту сторінки тесту. Сам тест
+ * рахується в браузері, тож без цього блоку боти, які не виконують JS, бачили
+ * лише інтро. Межі беремо з тих самих діапазонів, що й екран результату.
+ */
+export function scaleGuides(test: TestDefinition): readonly ScaleGuide[] {
+  const empty: Answers = test.questions.map(() => null);
+
+  return test.subscales.map((subscale) => {
+    const { min, max } = scoreSubscale(test, subscale, empty);
+    // Суми цілі, середні ECR-R — з одним знаком після коми.
+    const step = subscale.mode === 'mean' ? 0.1 : 1;
+    let from = min;
+
+    const ranges = subscale.bands.map((band) => {
+      const to = Math.min(band.max, max);
+      const range = from >= to ? formatScore(to) : `${formatScore(from)}–${formatScore(to)}`;
+      from = Math.round((to + step) * 10) / 10;
+      return { id: band.id, range, label: band.label, text: band.text };
+    });
+
+    return { id: subscale.id, title: subscale.title, ranges };
+  });
+}

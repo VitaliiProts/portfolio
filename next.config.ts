@@ -1,5 +1,5 @@
 import type { NextConfig } from 'next';
-import { canonicalHost, sectionIds } from './lib/site';
+import { anchorSectionIds, canonicalHost } from './lib/site';
 
 /**
  * Канонічний хост разом з apex-версією, яка на нього редиректить. Патерн
@@ -16,8 +16,17 @@ const nextConfig: NextConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
   },
-  async rewrites() {
-    return sectionIds.map((id) => ({ source: `/${id}`, destination: '/' }));
+  /**
+   * Старі шляхи секцій (`/pricing`, `/faq` тощо) колись віддавали копію головної.
+   * Тепер вони постійно редиректять на якір головної: зовнішні посилання й
+   * закладки не ламаються, а в індексі лишається один URL замість восьми.
+   */
+  async redirects() {
+    return anchorSectionIds.map((id) => ({
+      source: `/${id}`,
+      destination: `/#${id}`,
+      permanent: true,
+    }));
   },
   async headers() {
     return [

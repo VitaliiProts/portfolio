@@ -4,6 +4,17 @@
   overflow: hidden;
 }
 
+/* На окремій сторінці секція стоїть першою, під фіксованою шапкою. */
+.page {
+  padding-top: 140px;
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding-top: 104px;
+  }
+}
+
 .wrap {
   position: relative;
   z-index: 1;

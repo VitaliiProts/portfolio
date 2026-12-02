@@ -1,6 +1,6 @@
 import { articlePath, articlesHubPath, type ArticleDefinition, visibleArticles } from './articles';
-import { faq, plans } from './content';
-import { prices, site } from './site';
+import { certificates, faq, plans } from './content';
+import { aboutPath, prices, site } from './site';
 import { tests, testPath, testsHubPath } from './tests';
 import type { TestDefinition } from './tests/types';
 import { getTopic, topicPath } from './topics';
@@ -10,66 +10,143 @@ import type { TopicDefinition } from './topics/types';
  * JSON-LD будується з тих самих даних, що й розмітка сторінки,
  * тому структуровані дані не розходяться з контентом.
  */
-export function buildJsonLd() {
-  const personId = `${site.url}/#kristel`;
+const personId = `${site.url}/#kristel`;
+const practiceId = `${site.url}/#practice`;
+const websiteId = `${site.url}/#website`;
 
+const kyivAddress = {
+  '@type': 'PostalAddress',
+  addressLocality: 'Київ',
+  addressCountry: 'UA',
+} as const;
+
+const areaServed = [
+  { '@type': 'City', name: 'Київ' },
+  { '@type': 'Country', name: 'Україна' },
+] as const;
+
+/**
+ * Повний опис фахівчині: на головній і на /about. Освіту й сертифікати беремо з
+ * `lib/content.ts`, звідки їх рендерять сторінки, — розмітка не відстає від тексту.
+ */
+function personNode() {
+  return {
+    '@type': 'Person',
+    '@id': personId,
+    name: site.shortName,
+    alternateName: site.latinName,
+    jobTitle: site.jobTitle,
+    description:
+      'Психолог, гештальт-терапевт у процесі сертифікації, фахівець з розладів харчової поведінки. 8+ років у психотерапії. Працює з дорослими та підлітками онлайн і в центрі Києва.',
+    image: `${site.url}${site.ogImage}`,
+    url: `${site.url}${aboutPath}`,
+    sameAs: site.sameAs,
+    worksFor: { '@id': practiceId },
+    workLocation: { '@type': 'Place', address: kyivAddress },
+    knowsLanguage: site.lang,
+    knowsAbout: [
+      'Розлади харчової поведінки',
+      'Анорексія',
+      'Булімія',
+      'Компульсивне переїдання',
+      'Тривожні розлади',
+      'Панічні атаки',
+      'Підліткова психотерапія',
+      'Гештальт-терапія',
+      'Тілесно-орієнтована терапія',
+    ],
+    alumniOf: [
+      {
+        '@type': 'CollegeOrUniversity',
+        name: 'Київський національний університет імені Тараса Шевченка',
+      },
+      { '@type': 'EducationalOrganization', name: 'Київський Гештальт Університет' },
+    ],
+    // Гештальт-сертифікат навмисно не тут: він ще в процесі, а hasCredential — це вже отримане.
+    hasCredential: [
+      {
+        '@type': 'EducationalOccupationalCredential',
+        name: 'Бакалавр, спеціальність «Психологія»',
+        credentialCategory: 'degree',
+        recognizedBy: {
+          '@type': 'CollegeOrUniversity',
+          name: 'Київський національний університет імені Тараса Шевченка',
+        },
+      },
+      ...certificates.map((cert) => ({
+        '@type': 'EducationalOccupationalCredential',
+        name: cert.title,
+        credentialCategory: 'certificate',
+        description: cert.meta,
+        image: `${site.url}${cert.src}`,
+      })),
+    ],
+  };
+}
+
+export function buildJsonLd() {
   return {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'Person',
-        '@id': personId,
-        name: site.shortName,
-        jobTitle: site.jobTitle,
-        description:
-          'Психолог, гештальт-терапевт у процесі сертифікації, фахівець з РХП. Працює з дорослими та підлітками онлайн і в Києві.',
-        image: `${site.url}${site.ogImage}`,
+        '@type': 'WebSite',
+        '@id': websiteId,
         url: site.url,
-        sameAs: [site.instagramUrl, site.telegramUrl],
-        knowsAbout: [
-          'Розлади харчової поведінки',
-          'Анорексія',
-          'Булімія',
-          'Компульсивне переїдання',
-          'Тривожні розлади',
-          'Панічні атаки',
-          'Гештальт-терапія',
-        ],
-        alumniOf: [
-          {
-            '@type': 'CollegeOrUniversity',
-            name: 'Київський національний університет імені Тараса Шевченка',
-          },
-          { '@type': 'EducationalOrganization', name: 'Київський Гештальт Університет' },
-        ],
+        name: site.name,
+        inLanguage: site.lang,
+        publisher: { '@id': personId },
       },
       {
+        '@type': 'WebPage',
+        '@id': `${site.url}/#webpage`,
+        url: site.url,
+        name: 'Психолог з РХП — терапія анорексії, булімії, тривоги',
+        inLanguage: site.lang,
+        isPartOf: { '@id': websiteId },
+        about: { '@id': personId },
+        dateModified: site.updatedAt,
+      },
+      personNode(),
+      {
+        // provider, availableLanguage і serviceType — властивості Service, а не
+        // організації; для ProfessionalService правильні founder і knowsLanguage.
         '@type': 'ProfessionalService',
-        '@id': `${site.url}/#practice`,
+        '@id': practiceId,
         name: `${site.shortName} — психологічна практика`,
-        provider: { '@id': personId },
-        areaServed: ['UA', 'Київ'],
-        availableLanguage: ['uk'],
-        serviceType: [
-          'Психотерапія',
-          'Терапія розладів харчової поведінки',
-          'Онлайн-консультації',
-          'Підліткова терапія',
-        ],
-        priceRange: `₴${prices.individual}-₴${prices.teenPair}`,
         url: site.url,
         image: `${site.url}${site.ogImage}`,
         description:
-          'Індивідуальна та підліткова психотерапія з фокусом на РХП, тривозі та панічних атаках. Сесії онлайн і офлайн у Києві.',
+          'Індивідуальна та підліткова психотерапія з фокусом на РХП, тривозі та панічних атаках. Гештальт-підхід. Сесії онлайн і очно в центрі Києва.',
+        founder: { '@id': personId },
+        employee: { '@id': personId },
+        address: kyivAddress,
+        areaServed,
+        knowsLanguage: site.lang,
+        priceRange: `₴${prices.individual}-₴${prices.teenPair}`,
+        currenciesAccepted: 'UAH',
+        sameAs: [site.instagramUrl, site.telegramUrl],
+        contactPoint: {
+          '@type': 'ContactPoint',
+          contactType: 'Запис на консультацію',
+          url: site.telegramUrl,
+          availableLanguage: site.lang,
+          areaServed,
+        },
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
           name: 'Сесії психолога',
           itemListElement: plans.map((plan) => ({
             '@type': 'Offer',
-            itemOffered: { '@type': 'Service', name: plan.title },
             price: String(plan.price),
             priceCurrency: 'UAH',
             availability: 'https://schema.org/InStock',
+            itemOffered: {
+              '@type': 'Service',
+              name: plan.title,
+              serviceType: 'Психотерапія',
+              provider: { '@id': practiceId },
+              areaServed,
+            },
           })),
         },
       },
@@ -86,7 +163,28 @@ export function buildJsonLd() {
   };
 }
 
-const author = { '@type': 'Person', name: site.shortName, url: site.url } as const;
+/** Сторінка «Про мене»: ProfilePage з повним Person, як радить Google для профілів. */
+export function buildAboutJsonLd() {
+  const url = `${site.url}${aboutPath}`;
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'ProfilePage',
+        '@id': `${url}#page`,
+        url,
+        name: `Про психолога ${site.shortName}`,
+        inLanguage: site.lang,
+        isPartOf: { '@id': websiteId },
+        dateModified: site.updatedAt,
+        mainEntity: { '@id': personId },
+      },
+      breadcrumbs([{ name: 'Про мене', path: aboutPath }]),
+      personNode(),
+    ],
+  };
+}
 
 function breadcrumbs(trail: readonly { name: string; path: string }[]) {
   return {
@@ -112,7 +210,7 @@ export function buildTestsHubJsonLd() {
         description:
           'Безкоштовні скринінгові тести на тривожність, депресію, ОКР, розлади харчової поведінки та тип привʼязаності.',
         inLanguage: site.lang,
-        author,
+        author: kristelRef,
         mainEntity: {
           '@type': 'ItemList',
           itemListElement: tests.map((test, position) => ({
@@ -124,6 +222,7 @@ export function buildTestsHubJsonLd() {
         },
       },
       breadcrumbs([{ name: 'Тести', path: testsHubPath }]),
+      kristelNode(),
     ],
   };
 }
@@ -141,13 +240,14 @@ export function buildTestJsonLd(test: TestDefinition) {
         name: test.title,
         description: test.metaDescription,
         inLanguage: site.lang,
-        author,
+        author: kristelRef,
         about: test.source,
       },
       breadcrumbs([
         { name: 'Тести', path: testsHubPath },
         { name: test.title, path: testPath(test.slug) },
       ]),
+      kristelNode(),
     ],
   };
 }
@@ -179,7 +279,7 @@ export function buildTopicJsonLd(topic: TopicDefinition) {
         inLanguage: site.lang,
         // updatedAt зберігається як YYYY-MM-DD — валідний ISO 8601 для schema.org.
         dateModified: topic.updatedAt,
-        author,
+        author: kristelRef,
         about: { '@type': 'MedicalCondition', name: topic.h1 },
       },
       breadcrumbs(trail),
@@ -192,6 +292,7 @@ export function buildTopicJsonLd(topic: TopicDefinition) {
           acceptedAnswer: { '@type': 'Answer', text: item.answer },
         })),
       },
+      kristelNode(),
     ],
   };
 }
@@ -201,8 +302,8 @@ export function buildTopicJsonLd(topic: TopicDefinition) {
  * головній: без цього мовна модель бачить імʼя автора як рядок і не повʼязує
  * текст із фахівчинею, чию кваліфікацію описує головна сторінка.
  *
- * Теми й тести поки використовують author без @id — коли їх переведуть на
- * посилання, ці дві функції можна буде перевикористати й там.
+ * Теми й тести посилаються на ту саму сутність: увесь контент сайту має одного
+ * автора, і модель повинна бачити це як один вузол, а не кілька однойменних.
  */
 const kristelRef = { '@id': `${site.url}/#kristel` } as const;
 
@@ -218,10 +319,11 @@ function kristelNode() {
     '@type': 'Person',
     '@id': `${site.url}/#kristel`,
     name: site.shortName,
+    alternateName: site.latinName,
     jobTitle: site.jobTitle,
-    url: site.url,
+    url: `${site.url}${aboutPath}`,
     image: `${site.url}${site.ogImage}`,
-    sameAs: [site.instagramUrl, site.telegramUrl],
+    sameAs: site.sameAs,
   };
 }
 

@@ -4,19 +4,19 @@ import { prices, telegramLink } from './site';
 export type NavItem = { href: string; label: string };
 
 /**
- * Посилання на секції головної — чисті шляхи (`/about`, а не `/#about`).
- * Rewrites у next.config.ts віддають головну за цими шляхами, а ScrollToSection
- * прокручує до потрібної секції.
+ * «Про мене» — окрема сторінка; решта пунктів — якорі секцій головної
+ * (`/#pricing`). Старі чисті шляхи на кшталт `/pricing` редиректять сюди ж,
+ * див. next.config.ts.
  */
 export const navItems: readonly NavItem[] = [
   { href: '/about', label: 'Про мене' },
-  { href: '/certs', label: 'Сертифікати' },
-  { href: '/services', label: 'З чим працюю' },
+  { href: '/#certs', label: 'Сертифікати' },
+  { href: '/#services', label: 'З чим працюю' },
   { href: '/tests', label: 'Тести' },
-  { href: '/faq', label: 'Запитання' },
-  { href: '/reviews', label: 'Відгуки' },
-  { href: '/pricing', label: 'Сесії' },
-  { href: '/contact', label: 'Контакти' },
+  { href: '/#faq', label: 'Запитання' },
+  { href: '/#reviews', label: 'Відгуки' },
+  { href: '/#pricing', label: 'Сесії' },
+  { href: '/#contact', label: 'Контакти' },
 ];
 
 export const heroProof: readonly string[] = [
@@ -479,13 +479,13 @@ export const contactSubjects: readonly string[] = [
 
 export const footerSections: readonly NavItem[] = [
   { href: '/about', label: 'Про мене' },
-  { href: '/certs', label: 'Сертифікати' },
-  { href: '/services', label: 'З чим працюю' },
+  { href: '/#certs', label: 'Сертифікати' },
+  { href: '/#services', label: 'З чим працюю' },
   { href: '/tests', label: 'Психологічні тести' },
-  { href: '/faq', label: 'Поширені запитання' },
-  { href: '/reviews', label: 'Відгуки' },
-  { href: '/pricing', label: 'Сесії та оплата' },
-  { href: '/contact', label: 'Контакти' },
+  { href: '/#faq', label: 'Поширені запитання' },
+  { href: '/#reviews', label: 'Відгуки' },
+  { href: '/#pricing', label: 'Сесії та оплата' },
+  { href: '/#contact', label: 'Контакти' },
 ];
 
 /**
@@ -499,6 +499,6 @@ export const footerTopics: readonly FooterTopic[] = [
   { topicSlug: 'eating-disorders', label: 'РХП · анорексія · булімія' },
   { topicSlug: 'anxiety-and-panic-attacks', label: 'Тривога · панічні атаки' },
   { topicSlug: 'teens', label: 'Підліткова терапія' },
-  { href: '/services', label: 'Самооцінка · прийняття себе' },
-  { href: '/pricing', label: 'Онлайн-сесії' },
+  { href: '/#services', label: 'Самооцінка · прийняття себе' },
+  { href: '/#pricing', label: 'Онлайн-сесії' },
 ];

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { articlePath, articlesHubPath, visibleArticles } from '@/lib/articles';
-import { site } from '@/lib/site';
+import { aboutPath, site } from '@/lib/site';
 import { testPath, tests, testsHubPath } from '@/lib/tests';
 import { topicPath, visibleTopics } from '@/lib/topics';
 
@@ -25,10 +25,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     {
-      url: site.url,
+      // Зі слешем — так само, як canonical головної.
+      url: `${site.url}/`,
       lastModified: new Date(site.updatedAt),
       changeFrequency: 'monthly',
       priority: 1,
+    },
+    {
+      url: `${site.url}${aboutPath}`,
+      lastModified: new Date(site.updatedAt),
+      changeFrequency: 'monthly',
+      priority: 0.8,
     },
     ...topics.map((topic) => ({
       url: `${site.url}${topicPath(topic.slug)}`,

@@ -11,10 +11,14 @@
 export const canonicalHost = 'www.psykristel.com';
 
 /**
- * Секції головної, доступні за чистими URL (`/about`, `/pricing` тощо) через
- * rewrite-и в next.config.ts. Живуть тут, а не в конфізі, бо той самий список
- * потрібен `scripts/check-topics.ts`: тема з таким slug перекрила б секцію, а
- * дві копії списку розійшлися б при першій же зміні.
+ * Шляхи першого рівня, зайняті секціями головної. `scripts/check-topics.ts` і
+ * `scripts/check-articles.ts` резервують їх, щоб тема чи стаття з таким slug не
+ * перекрила маршрут.
+ *
+ * Раніше всі ці шляхи були rewrite-ами на головну: вісім URL віддавали той самий
+ * HTML, і пошуковики бачили їх як дублікати. Тепер `/about` — окрема сторінка,
+ * а решта постійно редиректить на якір головної (`/pricing` → `/#pricing`), див.
+ * `anchorSectionIds` і next.config.ts.
  */
 export const sectionIds = [
   'about',
@@ -27,6 +31,21 @@ export const sectionIds = [
   'contact',
   'privacy',
 ] as const;
+
+export type SectionId = (typeof sectionIds)[number];
+
+/** Сторінка «Про мене» — окремий маршрут `app/about`, а не секція головної. */
+export const aboutPath = '/about';
+
+/** Секції, які живуть лише на головній: їхні старі шляхи редиректять на якір. */
+export const anchorSectionIds = sectionIds.filter(
+  (id): id is Exclude<SectionId, 'about'> => id !== 'about',
+);
+
+/** Посилання на секцію головної з будь-якої сторінки: `/#pricing`. */
+export function sectionHref(id: Exclude<SectionId, 'about'>): string {
+  return `/#${id}`;
+}
 
 /**
  * Навмисно не підставляємо адресу деплою Vercel: canonical, sitemap і
@@ -62,6 +81,8 @@ export const site = {
   isIndexable,
   name: 'Крістель Кравець — психолог з РХП',
   shortName: 'Крістель Кравець',
+  /** Латиницею — так імʼя пишуть каталоги (qui.help) і англомовні запити. */
+  latinName: 'Kristel Kravets',
   role: 'Психолог · РХП',
   jobTitle: 'Психолог, фахівець з розладів харчової поведінки',
   locale: 'uk_UA',
@@ -74,6 +95,16 @@ export const site = {
   telegramUrl: 'https://t.me/Krav_Kristel',
   instagramUrl: 'https://www.instagram.com/psy_kristel',
   crisisLine: '7333',
+  /**
+   * Профілі, які підтверджують, що це та сама людина. Каталог додавати лише
+   * тоді, коли факти в ньому збігаються з сайтом (див. docs/profile-facts.md):
+   * psihologi.top поки пише «в навчанні», тому його тут нема.
+   */
+  sameAs: [
+    'https://www.instagram.com/psy_kristel',
+    'https://t.me/Krav_Kristel',
+    'https://www.qui.help/psychologists/details/kristel-kravets',
+  ],
 } as const;
 
 /** Суфікс, який шаблон title у layout додає до заголовка кожної сторінки. */

@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
 
   return {
     rules: [{ userAgent: '*', allow: '/' }],
+    // Директиву Host розуміє лише Яндекс; Google і Bing її ігнорують.
     sitemap: `${site.url}/sitemap.xml`,
-    host: site.url,
   };
 }

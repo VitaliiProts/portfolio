@@ -7,7 +7,7 @@ import { SocialLinks } from './SocialLinks';
 import styles from './Footer.module.css';
 
 /** Куди веде пункт, поки його тема ще не опублікована. */
-const DRAFT_FALLBACK = '/services';
+const DRAFT_FALLBACK = '/#services';
 
 function topicHref(item: FooterTopic): string {
   if (!('topicSlug' in item)) return item.href;
@@ -64,8 +64,8 @@ export function Footer() {
             © {year} {site.shortName}. Приватна практика.
           </span>
           <span>
-            <a href="/privacy">Конфіденційність і правила</a> ·{' '}
-            <a href="/pricing">Ціни</a> · <a href="/contact">Запис</a>
+            <a href="/#privacy">Конфіденційність і правила</a> ·{' '}
+            <a href="/#pricing">Ціни</a> · <a href="/#contact">Запис</a>
           </span>
         </div>
       </div>
