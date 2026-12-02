@@ -1,11 +1,25 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { aboutParagraphs, credentials, features, stats } from '@/lib/content';
+import { aboutPath } from '@/lib/site';
+import { Breadcrumbs } from './Breadcrumbs';
 import { FeatureIcon } from './icons';
 import styles from './About.module.css';
 
-export function About() {
+/**
+ * `home` — секція головної з h2; `page` — верх окремої сторінки /about: h1,
+ * хлібні крихти й кнопки, які ведуть на секції головної, бо на /about їх нема.
+ */
+export function About({ variant = 'home' }: { variant?: 'home' | 'page' }) {
+  const isPage = variant === 'page';
+  const Heading = isPage ? 'h1' : 'h2';
+
   return (
-    <section className={styles.about} id="about" aria-labelledby="about-title">
+    <section
+      className={`${styles.about} ${isPage ? styles.page : ''}`}
+      id="about"
+      aria-labelledby="about-title"
+    >
       <div className="blob blob-a" aria-hidden="true" />
 
       <div className={`wrap ${styles.wrap}`}>
@@ -30,10 +44,11 @@ export function About() {
           </div>
 
           <div>
-            <p className="eyebrow">Про мене</p>
-            <h2 id="about-title" className={styles.title}>
+            {isPage && <Breadcrumbs trail={[{ name: 'Про мене', path: aboutPath }]} />}
+            <p className="eyebrow">{isPage ? 'Психолог · фахівець з РХП' : 'Про мене'}</p>
+            <Heading id="about-title" className={styles.title}>
               Крістель Кравець<span className="dot">.</span>
-            </h2>
+            </Heading>
             <p className={styles.sub}>У сфері психотерапії я вже більше 8 років.</p>
 
             {aboutParagraphs.map((paragraph) => (
@@ -65,12 +80,18 @@ export function About() {
             </div>
 
             <div className="btns">
-              <a href="#contact" className="btn btn-fill">
+              <a href={isPage ? '/#contact' : '#contact'} className="btn btn-fill">
                 Записатися <span className="arw">⟶</span>
               </a>
-              <a href="#faq" className="btn btn-line">
-                Поширені запитання
-              </a>
+              {isPage ? (
+                <Link href="/#pricing" className="btn btn-line">
+                  Формат і ціни
+                </Link>
+              ) : (
+                <Link href={aboutPath} className="btn btn-line">
+                  Більше про мене
+                </Link>
+              )}
             </div>
           </div>
         </div>

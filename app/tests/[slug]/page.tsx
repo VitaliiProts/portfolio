@@ -3,8 +3,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { TestArticles } from '@/components/articles/TestArticles';
 import { JsonLd } from '@/components/JsonLd';
+import { TestGuide } from '@/components/tests/TestGuide';
 import { TestRunner } from '@/components/tests/TestRunner';
 import { buildTestJsonLd } from '@/lib/jsonLd';
+import { pageMetadata } from '@/lib/metadata';
 import {
   getTest,
   questionsLabel,
@@ -26,17 +28,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const test = getTest(slug);
   if (!test) return {};
 
-  return {
+  return pageMetadata({
+    path: testPath(test.slug),
     title: test.metaTitle,
     description: test.metaDescription,
-    alternates: { canonical: testPath(test.slug) },
-    openGraph: {
-      type: 'article',
-      url: testPath(test.slug),
-      title: test.metaTitle,
-      description: test.metaDescription,
-    },
-  };
+  });
 }
 
 export default async function TestPage({ params }: Props) {
@@ -71,12 +67,14 @@ export default async function TestPage({ params }: Props) {
 
         <TestRunner test={test} related={relatedTests(test.slug)} />
 
+        <TestGuide test={test} />
+
         <TestArticles slug={test.slug} />
 
         <p className={styles.disclaimer}>
           Тест не ставить діагноз. Він показує рівень симптомів у моменті й не враховує вашої
           історії, обставин і стану здоровʼя — це може зробити лише фахівець під час очної оцінки.
-          Якщо результат вас занепокоїв, <a href="/contact">напишіть мені</a>, і ми
+          Якщо результат вас занепокоїв, <a href="/#contact">напишіть мені</a>, і ми
           розберемося разом.
         </p>
       </div>

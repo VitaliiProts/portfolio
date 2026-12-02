@@ -9,7 +9,7 @@ export function StickyCta() {
       <TelegramLink className="btn btn-fill" href={bookingLink} source="sticky_cta">
         Telegram
       </TelegramLink>
-      <a className="btn btn-line" href="/pricing">
+      <a className="btn btn-line" href="/#pricing">
         Ціни
       </a>
     </aside>

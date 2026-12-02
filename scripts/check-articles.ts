@@ -19,7 +19,7 @@ import {
   REQUIRED_LAST_SECTION_ID,
 } from '../lib/articles';
 import { faq as siteFaq } from '../lib/content';
-import { maxTitleLength, sectionIds } from '../lib/site';
+import { aboutPath, anchorSectionIds, maxTitleLength, sectionHref, sectionIds } from '../lib/site';
 import { testPath, testSlugs, testsHubPath } from '../lib/tests';
 import { topics } from '../lib/topics';
 
@@ -93,7 +93,9 @@ const knownPaths = new Map<string, boolean>([
   ['/', true],
   [testsHubPath, true],
   [articlesHubPath, true],
-  ...sectionIds.map((id) => [`/${id}`, true] as const),
+  [aboutPath, true],
+  // Секції головної — лише якорем: старі шляхи `/pricing` тощо тепер редиректи.
+  ...anchorSectionIds.map((id) => [sectionHref(id), true] as const),
   ...testSlugs.map((slug) => [testPath(slug), true] as const),
   ...topics.map((topic) => [`/${topic.slug}`, topic.published] as const),
   ...articles.map((article) => [articlePath(article.slug), article.published] as const),

@@ -53,7 +53,10 @@ export function Header() {
               href={item.href}
               onClick={(e) => {
                 setOpen(false);
-                const id = item.href.replace(/^\//, '');
+                // Плавно прокручуємо лише до якорів головної (`/#pricing`), коли
+                // секція є на поточній сторінці. Решта посилань — звичайний перехід.
+                if (!item.href.startsWith('/#')) return;
+                const id = item.href.slice(2);
                 const el = document.getElementById(id);
                 if (el) {
                   e.preventDefault();

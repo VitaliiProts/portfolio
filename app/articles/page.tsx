@@ -5,6 +5,7 @@ import { JsonLd } from '@/components/JsonLd';
 import { articlePath, visibleArticles } from '@/lib/articles';
 import { formatArticleDate } from '@/lib/articles/format';
 import { buildArticlesHubJsonLd } from '@/lib/jsonLd';
+import { pageMetadata } from '@/lib/metadata';
 import styles from '@/components/articles/ArticlePage.module.css';
 import shared from '@/components/topics/TopicPage.module.css';
 
@@ -22,19 +23,12 @@ export function generateMetadata(): Metadata {
   return { ...metadata, robots: { index: false, follow: true } };
 }
 
-const metadata: Metadata = {
+const metadata: Metadata = pageMetadata({
+  path: '/articles',
   title: 'Статті психолога — РХП, тривожність, привʼязаність',
   description:
     'Статті про розлади харчової поведінки, тривожність, типи привʼязаності та гештальт-терапію: як розпізнати стан і коли звертатися по допомогу.',
-  alternates: { canonical: '/articles' },
-  openGraph: {
-    type: 'website',
-    url: '/articles',
-    title: 'Статті психолога Крістель Кравець',
-    description:
-      'Про розлади харчової поведінки, тривожність, привʼязаність і гештальт-терапію — спокійно й без залякування.',
-  },
-};
+});
 
 export default function ArticlesPage() {
   const articles = visibleArticles();
