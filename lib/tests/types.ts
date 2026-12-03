@@ -55,6 +55,9 @@ export type QuadrantRule = {
   styles: Record<QuadrantKey, { label: string; text: string }>;
 };
 
+/** Питання й відповідь для FAQ сторінки тесту (і розмітки FAQPage). */
+export type TestFaqItem = { question: string; answer: string };
+
 export type TestDefinition = {
   slug: string;
   /** ISO-дата останньої змістовної правки сторінки тесту. */
@@ -81,6 +84,12 @@ export type TestDefinition = {
   behaviorNote?: string;
   /** Показувати кризовий блок, коли результат потрапив у найтяжчий діапазон. */
   crisisOnAlert?: boolean;
+  /**
+   * Питання саме про цей тест — під запити, з якими на нього приходять
+   * («чим PHQ-9 відрізняється від тесту Бека»). Загальні питання (норма балів,
+   * тривалість, анонімність) додає `testFaq()` сам, з даних тесту.
+   */
+  faq?: readonly TestFaqItem[];
 };
 
 export type ScaleResult = {

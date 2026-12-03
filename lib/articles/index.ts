@@ -1,6 +1,8 @@
 import { anxietyWhenToGetHelp } from './anxiety-when-to-get-help';
 import { anxiousAttachment } from './anxious-attachment';
 import { attachmentStyles } from './attachment-styles';
+import { beckDepressionTest } from './beck-depression-test';
+import { depressionSigns } from './depression-signs';
 import { bingeEatingVsOvereating } from './binge-eating-vs-overeating';
 import { eatingDisorderLovedOne } from './eating-disorder-loved-one';
 import { anorexiaConsequences } from './anorexia-consequences';
@@ -15,6 +17,7 @@ import { howToStopBulimia } from './how-to-stop-bulimia';
 import { gestaltTherapy } from './gestalt-therapy';
 import { howToChoosePsychologist } from './how-to-choose-psychologist';
 import { intrusiveThoughts } from './intrusive-thoughts';
+import { orthorexia } from './orthorexia';
 import { panicAttackWhatToDo } from './panic-attack-what-to-do';
 import { psychologistPsychotherapistPsychiatrist } from './psychologist-psychotherapist-psychiatrist';
 import { teenAnxiety } from './teen-anxiety';
@@ -37,11 +40,14 @@ export const articles: readonly ArticleDefinition[] = [
   emotionalEating,
   eveningOvereating,
   eatingDisorderRelapse,
+  orthorexia,
   anxiousAttachment,
   attachmentStyles,
   eatingDisorderLovedOne,
   psychologistPsychotherapistPsychiatrist,
   howToChoosePsychologist,
+  beckDepressionTest,
+  depressionSigns,
 ];
 
 export const articlesHubPath = '/articles';

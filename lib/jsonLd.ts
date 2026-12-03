@@ -2,6 +2,7 @@ import { articlePath, articlesHubPath, type ArticleDefinition, visibleArticles }
 import { certificates, faq, plans } from './content';
 import { aboutPath, prices, site } from './site';
 import { tests, testPath, testsHubPath } from './tests';
+import { testFaq } from './tests/faq';
 import type { TestDefinition } from './tests/types';
 import { getTopic, topicPath } from './topics';
 import type { TopicDefinition } from './topics/types';
@@ -247,6 +248,15 @@ export function buildTestJsonLd(test: TestDefinition) {
         { name: 'Тести', path: testsHubPath },
         { name: test.title, path: testPath(test.slug) },
       ]),
+      {
+        '@type': 'FAQPage',
+        '@id': `${url}#faq`,
+        mainEntity: testFaq(test).map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: { '@type': 'Answer', text: item.answer },
+        })),
+      },
       kristelNode(),
     ],
   };
