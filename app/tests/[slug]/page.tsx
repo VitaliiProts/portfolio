@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { TestArticles } from '@/components/articles/TestArticles';
 import { JsonLd } from '@/components/JsonLd';
+import { TestFaq } from '@/components/tests/TestFaq';
 import { TestGuide } from '@/components/tests/TestGuide';
 import { TestRunner } from '@/components/tests/TestRunner';
 import { buildTestJsonLd } from '@/lib/jsonLd';
@@ -68,6 +69,8 @@ export default async function TestPage({ params }: Props) {
         <TestRunner test={test} related={relatedTests(test.slug)} />
 
         <TestGuide test={test} />
+
+        <TestFaq test={test} />
 
         <TestArticles slug={test.slug} />
 
