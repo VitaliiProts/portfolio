@@ -28,8 +28,11 @@ export function RichText({ text }: { text: string }): ReactNode {
 
     const start = match.index ?? 0;
     if (start > cursor) parts.push(text.slice(cursor, start));
+    // Ключ не має бути схожим на адресу: React кладе його в RSC-дані, вбудовані
+    // в HTML, а Googlebot витягує звідти рядки на кшталт «/eating-disorders-309»
+    // як посилання й витрачає сканування на десятки неіснуючих сторінок (404).
     parts.push(
-      <Link key={`${href}-${start}`} href={href}>
+      <Link key={`link-${start}`} href={href}>
         {anchor}
       </Link>,
     );
