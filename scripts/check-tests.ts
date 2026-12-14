@@ -6,6 +6,7 @@ import { maxTitleLength } from '../lib/site';
 import { tests } from '../lib/tests';
 import { choicesFor, computeResult } from '../lib/tests/scoring';
 import type { TestDefinition } from '../lib/tests/types';
+import { checkTestsParity, report } from './i18n-parity';
 
 let failures = 0;
 
@@ -99,6 +100,8 @@ check(
   ).behavior,
   true,
 );
+
+failures += report('переклади тестів', checkTestsParity());
 
 console.log(failures === 0 ? '\nУсі перевірки пройдено.' : `\nПомилок: ${failures}`);
 process.exit(failures === 0 ? 0 : 1);

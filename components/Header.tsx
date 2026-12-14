@@ -1,17 +1,32 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { navItems } from '@/lib/content';
-import { bookingLink } from '@/lib/site';
+import type { NavItem } from '@/lib/content';
+import type { Lang } from '@/lib/i18n';
+import { bookingLinkFor } from '@/lib/site';
 import { BurgerIcon, CloseIcon } from './icons';
+import { LangSwitcher } from './LangSwitcher';
 import { Logo } from './Logo';
 import { SocialLinks } from './SocialLinks';
 import { TelegramLink } from './TelegramLink';
 import styles from './Header.module.css';
 
-export function Header() {
+const t: Record<Lang, { nav: string; cta: string; open: string; close: string }> = {
+  uk: { nav: 'Основна навігація', cta: 'Записатися', open: 'Відкрити меню', close: 'Закрити меню' },
+  ru: { nav: 'Основная навигация', cta: 'Записаться', open: 'Открыть меню', close: 'Закрыть меню' },
+};
+
+type Props = {
+  lang: Lang;
+  /** Пункти меню вже з мовними адресами — готуються на сервері. */
+  items: readonly NavItem[];
+  paths: Readonly<Record<Lang, readonly string[]>>;
+};
+
+export function Header({ lang, items, paths }: Props) {
   const [open, setOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const text = t[lang];
 
   useEffect(() => {
     if (!open) return;
@@ -40,23 +55,23 @@ export function Header() {
   return (
     <header className={styles.head} ref={headerRef}>
       <div className={`wrap ${styles.inner}`}>
-        <Logo />
+        <Logo lang={lang} />
 
         <nav
           id="primary-nav"
           className={`${styles.nav} ${open ? styles.navOpen : ''}`}
-          aria-label="Основна навігація"
+          aria-label={text.nav}
         >
-          {navItems.map((item) => (
+          {items.map((item) => (
             <a
               key={item.href}
               href={item.href}
               onClick={(e) => {
                 setOpen(false);
-                // Плавно прокручуємо лише до якорів головної (`/#pricing`), коли
-                // секція є на поточній сторінці. Решта посилань — звичайний перехід.
-                if (!item.href.startsWith('/#')) return;
-                const id = item.href.slice(2);
+                // Плавно прокручуємо лише до якорів головної (`/#pricing`,
+                // `/ru#pricing`), коли ми саме на ній. Решта — звичайний перехід.
+                const [path, id] = item.href.split('#');
+                if (!id || window.location.pathname !== path) return;
                 const el = document.getElementById(id);
                 if (el) {
                   e.preventDefault();
@@ -70,16 +85,18 @@ export function Header() {
           ))}
         </nav>
 
-        <SocialLinks placement="header" />
+        <LangSwitcher lang={lang} paths={paths} />
 
-        <TelegramLink className={styles.cta} href={bookingLink} source="header_cta">
-          Записатися
+        <SocialLinks placement="header" lang={lang} />
+
+        <TelegramLink className={styles.cta} href={bookingLinkFor(lang)} source="header_cta">
+          {text.cta}
         </TelegramLink>
 
         <button
           type="button"
           className={styles.burger}
-          aria-label={open ? 'Закрити меню' : 'Відкрити меню'}
+          aria-label={open ? text.close : text.open}
           aria-expanded={open}
           aria-controls="primary-nav"
           onClick={() => setOpen((value) => !value)}

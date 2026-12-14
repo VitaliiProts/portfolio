@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { trackTestCompleted, trackTestStarted } from '@/lib/analytics';
+import type { Lang } from '@/lib/i18n';
 import { questionsLabel } from '@/lib/tests/format';
 import { choicesFor, computeResult, resultBands, type Answers } from '@/lib/tests/scoring';
 import type { TestDefinition, TestResult as Result } from '@/lib/tests/types';
@@ -54,13 +55,42 @@ function subscribe(): () => void {
   return () => {};
 }
 
+const t = {
+  uk: {
+    minutes: (count: number) => `близько ${count} хв`,
+    noSignup: 'без реєстрації',
+    start: 'Почати тест',
+    resume: (n: number) => `Продовжити з питання ${n}`,
+    privacy:
+      'Відповіді не зберігаються й нікуди не надсилаються — підрахунок відбувається у вашому браузері.',
+    counter: (n: number, total: number) => `Питання ${n} з ${total}`,
+    progress: 'Прогрес проходження тесту',
+    back: '← Назад',
+    stop: 'Зупинити',
+  },
+  ru: {
+    minutes: (count: number) => `около ${count} мин`,
+    noSignup: 'без регистрации',
+    start: 'Начать тест',
+    resume: (n: number) => `Продолжить с вопроса ${n}`,
+    privacy:
+      'Ответы не сохраняются и никуда не отправляются — подсчёт происходит в вашем браузере.',
+    counter: (n: number, total: number) => `Вопрос ${n} из ${total}`,
+    progress: 'Прогресс прохождения теста',
+    back: '← Назад',
+    stop: 'Остановить',
+  },
+} satisfies Record<Lang, unknown>;
+
 type Props = {
+  lang?: Lang;
   test: TestDefinition;
   /** Готуємо на сервері: інакше в бандл потрапили б усі визначення тестів. */
   related: readonly { slug: string; title: string }[];
 };
 
-export function TestRunner({ test, related }: Props) {
+export function TestRunner({ lang = 'uk', test, related }: Props) {
+  const text = t[lang];
   const total = test.questions.length;
   const [phase, setPhase] = useState<Phase>('idle');
   const [answers, setAnswers] = useState<(number | null)[]>(() => emptyAnswers(test));
@@ -138,6 +168,7 @@ export function TestRunner({ test, related }: Props) {
     return (
       <div ref={runnerRef} className={styles.runner}>
         <TestResult
+          lang={lang}
           test={test}
           result={result}
           related={related}
@@ -151,25 +182,22 @@ export function TestRunner({ test, related }: Props) {
     return (
       <div ref={runnerRef} className={styles.runner}>
         <p className={styles.meta}>
-          {questionsLabel(total)} · близько {test.estimatedMinutes} хв · без реєстрації
+          {`${questionsLabel(total, lang)} · ${text.minutes(test.estimatedMinutes)} · ${text.noSignup}`}
         </p>
         <p className={styles.instruction}>{test.instruction}</p>
 
         <div className="btns">
           <button type="button" className="btn btn-fill" onClick={() => start(null)}>
-            Почати тест <span className="arw">⟶</span>
+            {text.start} <span className="arw">⟶</span>
           </button>
           {saved && (
             <button type="button" className="btn btn-line" onClick={() => start(saved)}>
-              Продовжити з питання {Math.min(saved.index + 1, total)}
+              {text.resume(Math.min(saved.index + 1, total))}
             </button>
           )}
         </div>
 
-        <p className={styles.privacy}>
-          Відповіді не зберігаються й нікуди не надсилаються — підрахунок відбувається у вашому
-          браузері.
-        </p>
+        <p className={styles.privacy}>{text.privacy}</p>
       </div>
     );
   }
@@ -183,7 +211,7 @@ export function TestRunner({ test, related }: Props) {
     <div ref={runnerRef} className={styles.runner}>
       <div className={styles.progress}>
         <p className={styles.counter} aria-live="polite">
-          Питання {index + 1} з {total}
+          {text.counter(index + 1, total)}
         </p>
         <div
           className={styles.track}
@@ -191,7 +219,7 @@ export function TestRunner({ test, related }: Props) {
           aria-valuenow={index + 1}
           aria-valuemin={1}
           aria-valuemax={total}
-          aria-label="Прогрес проходження тесту"
+          aria-label={text.progress}
         >
           <span className={styles.fill} style={{ width: `${progress}%` }} />
         </div>
@@ -213,10 +241,10 @@ export function TestRunner({ test, related }: Props) {
           onClick={() => setIndex((current) => Math.max(current - 1, 0))}
           disabled={index === 0}
         >
-          ← Назад
+          {text.back}
         </button>
         <button type="button" className={styles.back} onClick={() => setPhase('idle')}>
-          Зупинити
+          {text.stop}
         </button>
       </div>
     </div>

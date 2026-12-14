@@ -401,6 +401,15 @@ export const reviews: readonly Review[] = [
   },
 ];
 
+/**
+ * Підпис тегу під відгуком. В українській версії тег і є підписом; інші мови
+ * лишають ті самі ключі (за ними фільтрують відгуки на сторінках тем) і
+ * перекладають лише те, що бачить читач.
+ */
+export function reviewTagLabel(tag: ReviewTag): string {
+  return tag;
+}
+
 /** Відгуки, що мають хоча б один зі вказаних тегів. Порядок — як у масиві. */
 export function reviewsByTags(tags: readonly ReviewTag[]): readonly Review[] {
   if (tags.length === 0) return [];

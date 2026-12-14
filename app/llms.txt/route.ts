@@ -1,8 +1,35 @@
 import { articlePath, articlesHubPath, visibleArticles } from '@/lib/articles';
 import { credentials, faq, plans, topics } from '@/lib/content';
-import { aboutPath, formatPrice, prices, site } from '@/lib/site';
-import { questionsLabel, testPath, tests, testsHubPath } from '@/lib/tests';
+import { localePath } from '@/lib/i18n';
+import { aboutPath, formatPrice, prices, site, siteText } from '@/lib/site';
+import { questionsLabel, testPath, tests, testsHubPath, visibleTests } from '@/lib/tests';
 import { topicPath, visibleTopics } from '@/lib/topics';
+
+/**
+ * Російська версія сайту — окремий перелік адрес, щоб асистент, який відповідає
+ * російською, міг послатися на сторінку тією ж мовою. Поки версію не відкрито
+ * (або в ній немає сторінок), розділу немає.
+ */
+function russianSection(url: (path: string) => string): string[] {
+  const ruTopics = visibleTopics('ru');
+  const ruArticles = visibleArticles('ru');
+  const ruTests = visibleTests('ru');
+  if (ruTests.length === 0 && ruTopics.length === 0 && ruArticles.length === 0) return [];
+
+  return [
+    '## Русская версия',
+    '',
+    `- [Главная](${url(localePath('ru', '/'))}): ${siteText.ru.jobTitle.toLowerCase()}, услуги, цены, отзывы.`,
+    `- [Обо мне](${url(localePath('ru', aboutPath))}): образование, опыт, сертификаты.`,
+    `- [Психологические тесты](${url(localePath('ru', testsHubPath))}): бесплатные скрининговые методики.`,
+    ...ruTests.map((test) => `- [${test.title}](${url(testPath(test.slug, 'ru'))}): ${test.summary}`),
+    ...ruTopics.map((topic) => `- [${topic.h1}](${url(topicPath(topic.slug, 'ru'))}): ${topic.description}`),
+    ...ruArticles.map(
+      (article) => `- [${article.h1}](${url(articlePath(article.slug, 'ru'))}): ${article.summary}`,
+    ),
+    '',
+  ];
+}
 
 /** Файл віддається як статика разом із рештою збірки. */
 export const dynamic = 'force-static';
@@ -29,7 +56,7 @@ function buildLlmsTxt(): string {
     '> Психологиня та гештальт-терапевтка (у процесі сертифікації) з Києва.',
     '> Спеціалізація — розлади харчової поведінки (анорексія, булімія,',
     '> компульсивне переїдання), тривожні розлади й панічні атаки.',
-    '> Працює з дорослими та підлітками, українською мовою, онлайн і очно в Києві.',
+    '> Працює з дорослими та підлітками українською та російською мовами, онлайн і очно в Києві.',
     '',
     '## Коротко',
     '',
@@ -40,7 +67,7 @@ function buildLlmsTxt(): string {
     `- Вартість: індивідуальна сесія і терапія РХП — ${formatPrice(prices.individual)}, ` +
       `парна сесія з батьками — ${formatPrice(prices.teenPair)}`,
     '- Клієнти: дорослі та підлітки',
-    '- Мова: українська',
+    '- Мови консультацій: українська, російська',
     `- Запис: Telegram ${site.telegramUrl}`,
     '- Оплата за добу до сесії; перенесення безкоштовне, якщо попередити за 24 години',
     '- Конфіденційно, за бажанням — під псевдонімом',
@@ -118,6 +145,7 @@ function buildLlmsTxt(): string {
     '## Часті запитання',
     '',
     ...faq.flatMap((item) => [`### ${item.question}`, '', item.answer, '']),
+    ...russianSection(url),
     '## Контакти',
     '',
     `- Telegram (основний канал запису): ${site.telegramUrl}`,

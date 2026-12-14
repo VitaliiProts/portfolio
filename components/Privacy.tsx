@@ -1,8 +1,47 @@
 import Link from 'next/link';
+import { type Lang, localePath } from '@/lib/i18n';
 import { site } from '@/lib/site';
+import { testsHubPath } from '@/lib/tests/format';
 import styles from './Privacy.module.css';
 
-export function Privacy() {
+export function Privacy({ lang = 'uk' }: { lang?: Lang }) {
+  const tests = localePath(lang, testsHubPath);
+
+  if (lang === 'ru') {
+    return (
+      <section className={styles.privacy} id="privacy" aria-labelledby="privacy-title">
+        <div className={`wrap ${styles.inner}`}>
+          <div className={styles.head}>
+            <p className="eyebrow">Прозрачность</p>
+            <h2 id="privacy-title">
+              Конфиденциальность и правила<span className="dot">.</span>
+            </h2>
+          </div>
+
+          <p className={styles.text}>
+            Все обращения и сессии конфиденциальны. Данные не передаю третьим лицам. Записи
+            сессий не веду без вашего согласия. Можно обращаться под псевдонимом.
+          </p>
+          <p className={styles.text}>
+            Оплата — за сутки до консультации: это время я резервирую в расписании только для вас.
+            Если планы изменились, напишите мне минимум за 24 часа — перенесём или отменим без
+            потерь. Позже этого момента деньги, к сожалению, не возвращаются, потому что час я уже
+            не успеваю перепланировать.
+          </p>
+          <p className={styles.text}>
+            Тесты в разделе <Link href={tests}>«Тесты»</Link> анонимны: ответы считаются в вашем
+            браузере, не сохраняются и никуда не отправляются. Это скрининговые опросники, а не
+            диагноз.
+          </p>
+          <p className={styles.text}>
+            Если состояние острое и нужна немедленная помощь — линия {site.crisisLine} (бесплатно,
+            круглосуточно). Я не заменяю неотложную медицинскую или психиатрическую помощь.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className={styles.privacy} id="privacy" aria-labelledby="privacy-title">
       <div className={`wrap ${styles.inner}`}>
@@ -24,7 +63,7 @@ export function Privacy() {
           перепланувати.
         </p>
         <p className={styles.text}>
-          Тести в розділі <Link href="/tests">«Тести»</Link> анонімні: відповіді рахуються у вашому
+          Тести в розділі <Link href={tests}>«Тести»</Link> анонімні: відповіді рахуються у вашому
           браузері, не зберігаються й нікуди не надсилаються. Це скринінгові опитувальники, а не
           діагноз.
         </p>

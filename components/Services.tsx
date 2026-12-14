@@ -1,12 +1,36 @@
 'use client';
 
 import Image from 'next/image';
-import { services } from '@/lib/content';
+import type { Service } from '@/lib/content';
+import type { Lang } from '@/lib/i18n';
 import { ChevronLeftIcon, ChevronRightIcon, ServiceIcon } from './icons';
 import { useCarousel } from './useCarousel';
 import styles from './Services.module.css';
 
-export function Services() {
+const t = {
+  uk: {
+    eyebrow: 'З чим працюю',
+    title: 'Запити, з якими звертаються',
+    lead: 'Я допомагаю з різними видами розладів харчової поведінки (анорексія, булімія, компульсивне переїдання), тривожні стани та тривожні розлади, депресія. Також працюю з прийняттям себе, кордонами, відносинами та особистісними кризами.',
+    book: 'Обрати час',
+    more: 'Детальніше',
+    prev: 'Попередні запити',
+    next: 'Наступні запити',
+  },
+  ru: {
+    eyebrow: 'С чем работаю',
+    title: 'Запросы, с которыми обращаются',
+    lead: 'Я помогаю при разных видах расстройств пищевого поведения (анорексия, булимия, компульсивное переедание), тревожных состояниях и тревожных расстройствах, депрессии. Также работаю с принятием себя, границами, отношениями и личностными кризисами.',
+    book: 'Выбрать время',
+    more: 'Подробнее',
+    prev: 'Предыдущие запросы',
+    next: 'Следующие запросы',
+  },
+} satisfies Record<Lang, Record<string, string>>;
+
+/** Картки передає серверна сторінка: клієнт не тягне тексти всіх мов. */
+export function Services({ lang = 'uk', items }: { lang?: Lang; items: readonly Service[] }) {
+  const text = t[lang];
   const { railRef, scrollPrev, scrollNext, atStart, atEnd } = useCarousel<HTMLDivElement>(
     `.${styles.card}`,
   );
@@ -16,22 +40,19 @@ export function Services() {
       <div className="wrap">
         <div className={styles.head}>
           <div>
-            <p className="eyebrow">З чим працюю</p>
+            <p className="eyebrow">{text.eyebrow}</p>
             <h2 id="services-title">
-              Запити, з якими звертаються<span className="dot">.</span>
+              {text.title}
+              <span className="dot">.</span>
             </h2>
-            <p className={`lead ${styles.headLead}`}>
-              Я допомагаю з різними видами розладів харчової поведінки (анорексія, булімія,
-              компульсивне переїдання), тривожні стани та тривожні розлади, депресія. Також працюю з
-              прийняттям себе, кордонами, відносинами та особистісними кризами.
-            </p>
+            <p className={`lead ${styles.headLead}`}>{text.lead}</p>
           </div>
           <div className="btns">
             <a href="#contact" className="btn btn-fill">
-              Обрати час <span className="arw">⟶</span>
+              {text.book} <span className="arw">⟶</span>
             </a>
             <a href="#topics" className="btn btn-line">
-              Детальніше
+              {text.more}
             </a>
           </div>
         </div>
@@ -42,13 +63,13 @@ export function Services() {
             className={`${styles.railBtn} ${styles.prev}`}
             onClick={scrollPrev}
             disabled={atStart}
-            aria-label="Попередні запити"
+            aria-label={text.prev}
           >
             <ChevronLeftIcon />
           </button>
 
-          <div className={styles.rail} ref={railRef} tabIndex={0} role="group" aria-label="Запити, з якими звертаються">
-            {services.map((service) => (
+          <div className={styles.rail} ref={railRef} tabIndex={0} role="group" aria-label={text.title}>
+            {items.map((service) => (
               <article key={service.id} className={styles.card}>
                 <Image
                   className={styles.bg}
@@ -70,7 +91,7 @@ export function Services() {
             className={`${styles.railBtn} ${styles.next}`}
             onClick={scrollNext}
             disabled={atEnd}
-            aria-label="Наступні запити"
+            aria-label={text.next}
           >
             <ChevronRightIcon />
           </button>

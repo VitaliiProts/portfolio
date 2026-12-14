@@ -1,8 +1,15 @@
 import type { ArticleSection } from '@/lib/articles';
+import type { Lang } from '@/lib/i18n';
 import shared from '@/components/topics/TopicPage.module.css';
 import { RichText } from './RichText';
 
-export function ArticleBody({ sections }: { sections: readonly ArticleSection[] }) {
+export function ArticleBody({
+  sections,
+  lang = 'uk',
+}: {
+  sections: readonly ArticleSection[];
+  lang?: Lang;
+}) {
   return (
     <div className={shared.body}>
       {sections.map((section) => (
@@ -16,7 +23,7 @@ export function ArticleBody({ sections }: { sections: readonly ArticleSection[] 
                 <ul key={index}>
                   {block.items.map((item) => (
                     <li key={item}>
-                      <RichText text={item} />
+                      <RichText text={item} lang={lang} />
                     </li>
                   ))}
                 </ul>
@@ -30,14 +37,14 @@ export function ArticleBody({ sections }: { sections: readonly ArticleSection[] 
                   className={block.tone === 'safety' ? shared.safety : shared.note}
                   role={block.tone === 'safety' ? 'note' : undefined}
                 >
-                  <RichText text={block.text} />
+                  <RichText text={block.text} lang={lang} />
                 </aside>
               );
             }
 
             return (
               <p key={index}>
-                <RichText text={block.text} />
+                <RichText text={block.text} lang={lang} />
               </p>
             );
           })}

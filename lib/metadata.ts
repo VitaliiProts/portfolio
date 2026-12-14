@@ -1,21 +1,50 @@
 import type { Metadata } from 'next';
-import { site } from './site';
+import { defaultLang, type Lang, langs, localeInfo, localePath } from './i18n';
+import { site, siteText } from './site';
 
 /**
  * Горизонтальна картинка для прев'ю в Telegram, Facebook, X, LinkedIn і
  * месенджерах. Вертикальний портрет (`site.ogImage`) лишається для JSON-LD і
  * сторінки «Про мене», а в прев'ю його обрізало посередині обличчя.
  */
-export const shareImage = {
-  url: '/og-image.jpg',
-  width: 1200,
-  height: 630,
-  alt: `${site.shortName} — психолог, фахівець з розладів харчової поведінки`,
-} as const;
+const shareImageAlt: Record<Lang, string> = {
+  uk: `${siteText.uk.shortName} — психолог, фахівець з розладів харчової поведінки`,
+  ru: `${siteText.ru.shortName} — психолог, специалист по расстройствам пищевого поведения`,
+};
+
+export function shareImageFor(lang: Lang) {
+  return { url: '/og-image.jpg', width: 1200, height: 630, alt: shareImageAlt[lang] } as const;
+}
+
+export const shareImage = shareImageFor(defaultLang);
+
+/**
+ * hreflang для сторінки: адреса кожної мовної версії, де ця сторінка існує, і
+ * x-default на українську. Google вимагає взаємних посилань — тому той самий
+ * набір віддають обидві версії, а мову без пари не згадуємо зовсім.
+ */
+export function languageAlternates(
+  path: string,
+  available: readonly Lang[],
+): Record<string, string> | undefined {
+  if (available.length < 2) return undefined;
+
+  const entries = langs
+    .filter((lang) => available.includes(lang))
+    .map((lang) => [localeInfo[lang].htmlLang, localePath(lang, path)] as const);
+
+  return Object.fromEntries([
+    ...entries,
+    ['x-default', localePath(defaultLang, path)],
+  ]);
+}
 
 type PageMetadataInput = {
-  /** Шлях від кореня: `/anorexia`, `/tests/anxiety`. */
+  /** Нейтральний шлях від кореня: `/anorexia`, `/tests/anxiety`. Мову додає хелпер. */
   path: string;
+  lang?: Lang;
+  /** Мови, у яких ця сторінка існує, — для hreflang. */
+  available?: readonly Lang[];
   title: string;
   description: string;
   type?: 'website' | 'article' | 'profile';
@@ -35,46 +64,48 @@ type PageMetadataInput = {
  */
 export function pageMetadata({
   path,
+  lang = defaultLang,
+  available = [lang],
   title,
   description,
   type = 'website',
   publishedTime,
   modifiedTime,
 }: PageMetadataInput): Metadata {
+  const url = localePath(lang, path);
+  const image = shareImageFor(lang);
+  const common = {
+    url,
+    title,
+    description,
+    siteName: siteText[lang].name,
+    locale: localeInfo[lang].ogLocale,
+    images: [image],
+  };
+
   const openGraph: Metadata['openGraph'] =
     type === 'article'
       ? {
+          ...common,
           type: 'article',
-          url: path,
-          title,
-          description,
-          siteName: site.name,
-          locale: site.locale,
-          images: [shareImage],
           ...(publishedTime ? { publishedTime } : {}),
           ...(modifiedTime ? { modifiedTime } : {}),
-          authors: [`${site.url}/about`],
+          authors: [`${site.url}${localePath(lang, '/about')}`],
         }
-      : {
-          type,
-          url: path,
-          title,
-          description,
-          siteName: site.name,
-          locale: site.locale,
-          images: [shareImage],
-        };
+      : { ...common, type };
+
+  const languages = languageAlternates(path, available);
 
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: url, ...(languages ? { languages } : {}) },
     openGraph,
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: [shareImage.url],
+      images: [image.url],
     },
   };
 }

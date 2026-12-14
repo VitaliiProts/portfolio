@@ -15,13 +15,14 @@ import {
   topics,
   type TopicDefinition,
 } from '../lib/topics';
+import { checkContentParity, checkTopicsParity, report } from './i18n-parity';
 
 /**
  * Шляхи, зайняті сторінкою /about, редиректами секцій і статичними сегментами /tests, /articles. Список секцій
  * імпортуємо, а не копіюємо: інакше нова секція мовчки перестала б бути
  * зарезервованою і тема з таким slug перекрила б її.
  */
-const RESERVED_SLUGS: readonly string[] = [...sectionIds, 'tests', 'articles'];
+const RESERVED_SLUGS: readonly string[] = [...sectionIds, 'tests', 'articles', 'ru'];
 
 /** Без початкових, кінцевих і подвоєних дефісів — те саме правило для slug і для id секцій. */
 const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -212,6 +213,9 @@ for (const topic of topics.filter((item) => includeDrafts || item.published)) {
     `ok   ${at}: ${words} слів, ${topic.faq.length} FAQ, ${matched} відгуків`,
   );
 }
+
+failures += report('переклади тем', checkTopicsParity());
+failures += report('переклад головної', checkContentParity());
 
 console.log(
   failures === 0
