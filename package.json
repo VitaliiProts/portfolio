@@ -10,6 +10,7 @@
     "dev": "next dev",
     "prebuild": "npm run check:tests && npm run check:topics && npm run check:articles",
     "build": "next build",
+    "postbuild": "tsx scripts/indexnow.ts",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
