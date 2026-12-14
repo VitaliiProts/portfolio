@@ -1,18 +1,46 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { aboutParagraphs, credentials, features, stats } from '@/lib/content';
-import { aboutPath } from '@/lib/site';
+import { type Lang, localePath } from '@/lib/i18n';
+import { getContent } from '@/lib/i18n/content';
+import { aboutPath, siteText } from '@/lib/site';
 import { Breadcrumbs } from './Breadcrumbs';
 import { FeatureIcon } from './icons';
 import styles from './About.module.css';
+
+const t = {
+  uk: {
+    crumb: 'Про мене',
+    eyebrowPage: 'Психолог · фахівець з РХП',
+    eyebrowHome: 'Про мене',
+    sub: 'У сфері психотерапії я вже більше 8 років.',
+    photoA: 'Психолог Крістель Кравець — портрет',
+    photoB: 'Крістель Кравець під час психологічної консультації',
+    book: 'Записатися',
+    pricing: 'Формат і ціни',
+    more: 'Більше про мене',
+  },
+  ru: {
+    crumb: 'Обо мне',
+    eyebrowPage: 'Психолог · специалист по РПП',
+    eyebrowHome: 'Обо мне',
+    sub: 'В сфере психотерапии я уже более 8 лет.',
+    photoA: 'Психолог Кристель Кравец — портрет',
+    photoB: 'Кристель Кравец во время психологической консультации',
+    book: 'Записаться',
+    pricing: 'Формат и цены',
+    more: 'Подробнее обо мне',
+  },
+} satisfies Record<Lang, Record<string, string>>;
 
 /**
  * `home` — секція головної з h2; `page` — верх окремої сторінки /about: h1,
  * хлібні крихти й кнопки, які ведуть на секції головної, бо на /about їх нема.
  */
-export function About({ variant = 'home' }: { variant?: 'home' | 'page' }) {
+export function About({ variant = 'home', lang = 'uk' }: { variant?: 'home' | 'page'; lang?: Lang }) {
   const isPage = variant === 'page';
   const Heading = isPage ? 'h1' : 'h2';
+  const text = t[lang];
+  const { aboutParagraphs, credentials, features, stats } = getContent(lang);
 
   return (
     <section
@@ -28,7 +56,7 @@ export function About({ variant = 'home' }: { variant?: 'home' | 'page' }) {
             <div className="photo arch-top">
               <Image
                 src="/kristel-about.webp"
-                alt="Психолог Крістель Кравець — портрет"
+                alt={text.photoA}
                 fill
                 sizes="(max-width: 900px) 90vw, 40vw"
               />
@@ -36,7 +64,7 @@ export function About({ variant = 'home' }: { variant?: 'home' | 'page' }) {
             <div className="photo arch-leaf">
               <Image
                 src="/kristel-about-2.webp"
-                alt="Крістель Кравець під час психологічної консультації"
+                alt={text.photoB}
                 fill
                 sizes="(max-width: 900px) 80vw, 35vw"
               />
@@ -44,12 +72,18 @@ export function About({ variant = 'home' }: { variant?: 'home' | 'page' }) {
           </div>
 
           <div>
-            {isPage && <Breadcrumbs trail={[{ name: 'Про мене', path: aboutPath }]} />}
-            <p className="eyebrow">{isPage ? 'Психолог · фахівець з РХП' : 'Про мене'}</p>
+            {isPage && (
+              <Breadcrumbs
+                lang={lang}
+                trail={[{ name: text.crumb, path: localePath(lang, aboutPath) }]}
+              />
+            )}
+            <p className="eyebrow">{isPage ? text.eyebrowPage : text.eyebrowHome}</p>
             <Heading id="about-title" className={styles.title}>
-              Крістель Кравець<span className="dot">.</span>
+              {siteText[lang].shortName}
+              <span className="dot">.</span>
             </Heading>
-            <p className={styles.sub}>У сфері психотерапії я вже більше 8 років.</p>
+            <p className={styles.sub}>{text.sub}</p>
 
             {aboutParagraphs.map((paragraph) => (
               <p key={paragraph.slice(0, 40)} className={styles.body}>
@@ -80,16 +114,16 @@ export function About({ variant = 'home' }: { variant?: 'home' | 'page' }) {
             </div>
 
             <div className="btns">
-              <a href={isPage ? '/#contact' : '#contact'} className="btn btn-fill">
-                Записатися <span className="arw">⟶</span>
+              <a href={isPage ? localePath(lang, '/#contact') : '#contact'} className="btn btn-fill">
+                {text.book} <span className="arw">⟶</span>
               </a>
               {isPage ? (
-                <Link href="/#pricing" className="btn btn-line">
-                  Формат і ціни
+                <Link href={localePath(lang, '/#pricing')} className="btn btn-line">
+                  {text.pricing}
                 </Link>
               ) : (
-                <Link href={aboutPath} className="btn btn-line">
-                  Більше про мене
+                <Link href={localePath(lang, aboutPath)} className="btn btn-line">
+                  {text.more}
                 </Link>
               )}
             </div>

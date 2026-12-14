@@ -22,11 +22,19 @@ const nextConfig: NextConfig = {
    * закладки не ламаються, а в індексі лишається один URL замість восьми.
    */
   async redirects() {
-    return anchorSectionIds.map((id) => ({
-      source: `/${id}`,
-      destination: `/#${id}`,
-      permanent: true,
-    }));
+    // Ті самі редиректи для російської версії: `/ru/pricing` → `/ru#pricing`.
+    return ['', '/ru'].flatMap((prefix) =>
+      anchorSectionIds.map((id) => ({
+        source: `${prefix}/${id}`,
+        destination: `${prefix || '/'}#${id}`,
+        permanent: true,
+      })),
+    );
+  },
+  experimental: {
+    // Два кореневі layout-и (uk, ru) — спільний 404 для невідомих адрес
+    // можливий лише через app/global-not-found.tsx.
+    globalNotFound: true,
   },
   async headers() {
     return [

@@ -1,58 +1,65 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { topics } from '@/lib/content';
-import { getTopic, topicPath, topics as topicRegistry } from '@/lib/topics';
+import type { Lang } from '@/lib/i18n';
+import { getContent } from '@/lib/i18n/content';
+import { getTopic, topicPath } from '@/lib/topics';
 import styles from './Topics.module.css';
 
-/** Пункт акордеону → сторінка теми. Пункти без сторінки лишаються текстом. */
-const TOPIC_SLUGS: Record<string, string | undefined> = {
-  'РХП — розлади харчової поведінки': 'eating-disorders',
-  'Тривога та тривожні розлади': 'anxiety-and-panic-attacks',
-};
-
-/*
- * Ключ мапи має дослівно збігатися з question у lib/content.ts, а значення —
- * зі slug у реєстрі тем. Розбіжність мовчки перетворила б картку на текст без
- * посилання, тому хибний запис валить збірку, а не чекає, поки його помітять.
- * Звіряємо з повним реєстром, а не з visibleTopics(): чернетка на проді — не
- * помилка мапи, її ховає getTopic().
+/**
+ * Пункт акордеону → сторінка теми, за позицією в `topics` з lib/content*.ts:
+ * порядок пунктів однаковий в усіх мовах, а текст питання — ні. Пункти без
+ * сторінки лишаються текстом.
  */
-for (const [question, slug] of Object.entries(TOPIC_SLUGS)) {
-  if (!topics.some((item) => item.question === question)) {
-    throw new Error(`Topics: ключа «${question}» немає серед пунктів topics у lib/content.ts`);
-  }
-  if (!topicRegistry.some((topic) => topic.slug === slug)) {
-    throw new Error(`Topics: slug «${slug}» відсутній у реєстрі lib/topics`);
-  }
-}
+const TOPIC_SLUGS: readonly (string | undefined)[] = ['eating-disorders', 'anxiety-and-panic-attacks'];
 
-export function Topics() {
+const t = {
+  uk: {
+    eyebrow: 'Коли варто прийти',
+    titleA: 'З чим я можу',
+    titleB: 'допомогти',
+    lead: 'Не обов’язково чекати, поки стане нестерпно. Ось із чим найчастіше звертаються.',
+    cta: 'Написати мені',
+    photo: 'Сертифікат — гештальт-підхід у роботі з панічними атаками',
+  },
+  ru: {
+    eyebrow: 'Когда стоит прийти',
+    titleA: 'С чем я могу',
+    titleB: 'помочь',
+    lead: 'Не обязательно ждать, пока станет невыносимо. Вот с чем чаще всего обращаются.',
+    cta: 'Написать мне',
+    photo: 'Сертификат — гештальт-подход в работе с паническими атаками',
+  },
+} satisfies Record<Lang, Record<string, string>>;
+
+export function Topics({ lang = 'uk' }: { lang?: Lang }) {
+  const text = t[lang];
+  const { topics } = getContent(lang);
+
   return (
     <section className={styles.reach} id="topics" aria-labelledby="topics-title">
       <div className="blob blob-b" aria-hidden="true" />
 
       <div className={`wrap ${styles.inner}`}>
         <div>
-          <p className="eyebrow">Коли варто прийти</p>
+          <p className="eyebrow">{text.eyebrow}</p>
           {/* Пробіл перед <br> — інакше в екстрагованому тексті «можудопомогти». */}
           <h2 id="topics-title">
-            З чим я можу{' '}
+            {text.titleA}{' '}
             <br />
-            допомогти<span className="dot">.</span>
+            {text.titleB}
+            <span className="dot">.</span>
           </h2>
-          <p className={`lead ${styles.lead}`}>
-            Не обов&#8217;язково чекати, поки стане нестерпно. Ось із чим найчастіше звертаються.
-          </p>
+          <p className={`lead ${styles.lead}`}>{text.lead}</p>
 
           <ul className={styles.topics}>
-            {topics.map((item) => {
-              const slug = TOPIC_SLUGS[item.question];
-              const topic = slug ? getTopic(slug) : undefined;
+            {topics.map((item, index) => {
+              const slug = TOPIC_SLUGS[index];
+              const topic = slug ? getTopic(slug, lang) : undefined;
 
               return (
                 <li key={item.question}>
                   {topic ? (
-                    <Link href={topicPath(topic.slug)} className={styles.topicLink}>
+                    <Link href={topicPath(topic.slug, lang)} className={styles.topicLink}>
                       {topic.h1}
                     </Link>
                   ) : (
@@ -66,7 +73,7 @@ export function Topics() {
 
           <div className={`btns ${styles.actions}`}>
             <a href="#contact" className="btn btn-fill">
-              Написати мені <span className="arw">&#x27F6;</span>
+              {text.cta} <span className="arw">&#x27F6;</span>
             </a>
           </div>
         </div>
@@ -74,7 +81,7 @@ export function Topics() {
         <div className="photo arch-leaf cert-frame">
           <Image
             src="/kristel-sertifikat7.webp"
-            alt="Сертифікат — гештальт-підхід у роботі з панічними атаками"
+            alt={text.photo}
             fill
             sizes="(max-width: 900px) 90vw, 45vw"
           />

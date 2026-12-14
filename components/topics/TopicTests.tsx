@@ -1,25 +1,30 @@
 import Link from 'next/link';
-import { questionsLabel, testPath, tests } from '@/lib/tests';
+import type { Lang } from '@/lib/i18n';
+import { getTest, questionsLabel, testPath } from '@/lib/tests';
 import styles from './TopicPage.module.css';
 
-export function TopicTests({ slugs }: { slugs: readonly string[] }) {
-  const items = slugs
-    .map((slug) => tests.find((test) => test.slug === slug))
-    .filter((test) => test !== undefined);
+const t = {
+  uk: { heading: 'Перевірити себе', minutes: 'хв' },
+  ru: { heading: 'Проверить себя', minutes: 'мин' },
+} satisfies Record<Lang, Record<string, string>>;
+
+export function TopicTests({ slugs, lang = 'uk' }: { slugs: readonly string[]; lang?: Lang }) {
+  const text = t[lang];
+  const items = slugs.map((slug) => getTest(slug, lang)).filter((test) => test !== undefined);
 
   if (items.length === 0) return null;
 
   return (
     <section className={styles.related} aria-labelledby="topic-tests-title">
-      <h2 id="topic-tests-title">Перевірити себе</h2>
+      <h2 id="topic-tests-title">{text.heading}</h2>
 
       <ul>
         {items.map((test) => (
           <li key={test.slug}>
-            <Link href={testPath(test.slug)}>{test.title}</Link>
+            <Link href={testPath(test.slug, lang)}>{test.title}</Link>
             {/* Один шаблонний рядок, а не кілька JSX-виразів: інакше перенос
                 рядка відірвав би «~» від числа. Речення — те саме, що в llms.txt. */}
-            <p>{`${test.summary} ${test.source}, ${questionsLabel(test.questions.length)}, ~${test.estimatedMinutes} хв.`}</p>
+            <p>{`${test.summary} ${test.source}, ${questionsLabel(test.questions.length, lang)}, ~${test.estimatedMinutes} ${text.minutes}.`}</p>
           </li>
         ))}
       </ul>

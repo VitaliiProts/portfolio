@@ -1,3 +1,5 @@
+import type { Lang } from './i18n';
+
 /**
  * Єдине джерело правди для контактів, цін і зовнішніх посилань.
  * Змінюємо тут — оновлюється по всьому сайту, включно з JSON-LD і sitemap.
@@ -107,8 +109,42 @@ export const site = {
   ],
 } as const;
 
+/**
+ * Те, що в `site` залежить від мови. Українські значення дублюють поля `site`,
+ * щоб старі імпорти лишалися робочими; нові місця беруть `siteText[lang]`.
+ */
+export type SiteText = {
+  name: string;
+  shortName: string;
+  role: string;
+  jobTitle: string;
+  /** Перше повідомлення в Telegram за кнопкою «Записатися». */
+  bookingMessage: string;
+};
+
+export const siteText: Record<Lang, SiteText> = {
+  uk: {
+    name: site.name,
+    shortName: site.shortName,
+    role: site.role,
+    jobTitle: site.jobTitle,
+    bookingMessage: 'Вітаю, хочу записатися на консультацію',
+  },
+  ru: {
+    name: 'Кристель Кравец — психолог по РПП',
+    shortName: 'Кристель Кравец',
+    role: 'Психолог · РПП',
+    jobTitle: 'Психолог, специалист по расстройствам пищевого поведения',
+    bookingMessage: 'Здравствуйте, хочу записаться на консультацию',
+  },
+};
+
 /** Суфікс, який шаблон title у layout додає до заголовка кожної сторінки. */
 export const titleSuffix = ` | ${site.shortName}`;
+
+export function titleSuffixFor(lang: Lang): string {
+  return ` | ${siteText[lang].shortName}`;
+}
 
 /** Bing позначає title, довші за 70 знаків, як задовгі — рахуючи разом із суфіксом. */
 export const maxTitleLength = 70 - titleSuffix.length;
@@ -130,4 +166,8 @@ export function telegramLink(text?: string): string {
   return `${site.telegramUrl}?text=${encodeURIComponent(text)}`;
 }
 
-export const bookingLink = telegramLink('Вітаю, хочу записатися на консультацію');
+export const bookingLink = telegramLink(siteText.uk.bookingMessage);
+
+export function bookingLinkFor(lang: Lang): string {
+  return telegramLink(siteText[lang].bookingMessage);
+}

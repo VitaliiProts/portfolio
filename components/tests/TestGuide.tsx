@@ -1,23 +1,44 @@
+import { type Lang, localeInfo } from '@/lib/i18n';
 import { scaleGuides } from '@/lib/tests/scoring';
 import type { TestDefinition } from '@/lib/tests/types';
 import styles from './TestGuide.module.css';
+
+const t = {
+  uk: {
+    heading: 'Як читати результат',
+    multiple: (count: number) =>
+      `Тест рахує ${count} окремі показники. Для кожного — свої діапазони балів:`,
+    single: 'Сума балів потрапляє в один із діапазонів:',
+    style: 'Тип привʼязаності',
+    threshold: (value: string) =>
+      `Тип визначається поєднанням двох показників: середній бал ${value} і вище вважається високим.`,
+    behavior: 'Окремо від суми балів тест питає про поведінкові маркери.',
+  },
+  ru: {
+    heading: 'Как читать результат',
+    multiple: (count: number) =>
+      `Тест считает ${count} отдельных показателя. Для каждого — свои диапазоны баллов:`,
+    single: 'Сумма баллов попадает в один из диапазонов:',
+    style: 'Тип привязанности',
+    threshold: (value: string) =>
+      `Тип определяется сочетанием двух показателей: средний балл ${value} и выше считается высоким.`,
+    behavior: 'Отдельно от суммы баллов тест спрашивает о поведенческих маркерах.',
+  },
+} satisfies Record<Lang, unknown>;
 
 /**
  * Як читати результат — статичний текст під тестом. Рендериться на сервері,
  * тому його бачать пошуковики й мовні моделі, які не запускають сам тест.
  */
-export function TestGuide({ test }: { test: TestDefinition }) {
+export function TestGuide({ test, lang = 'uk' }: { test: TestDefinition; lang?: Lang }) {
+  const text = t[lang];
   const guides = scaleGuides(test);
   const multiple = guides.length > 1;
 
   return (
     <section className={styles.guide} aria-labelledby="test-guide-title">
-      <h2 id="test-guide-title">Як читати результат</h2>
-      <p className={styles.lead}>
-        {multiple
-          ? `Тест рахує ${guides.length} окремі показники. Для кожного — свої діапазони балів:`
-          : 'Сума балів потрапляє в один із діапазонів:'}
-      </p>
+      <h2 id="test-guide-title">{text.heading}</h2>
+      <p className={styles.lead}>{multiple ? text.multiple(guides.length) : text.single}</p>
 
       {guides.map((guide) => (
         <div key={guide.id} className={styles.scale}>
@@ -37,10 +58,9 @@ export function TestGuide({ test }: { test: TestDefinition }) {
 
       {test.quadrant && (
         <div className={styles.scale}>
-          <h3>Тип привʼязаності</h3>
+          <h3>{text.style}</h3>
           <p className={styles.lead}>
-            Тип визначається поєднанням двох показників: середній бал{' '}
-            {test.quadrant.threshold.toLocaleString('uk-UA')} і вище вважається високим.
+            {text.threshold(test.quadrant.threshold.toLocaleString(localeInfo[lang].intl))}
           </p>
           <ul>
             {Object.entries(test.quadrant.styles).map(([key, style]) => (
@@ -57,7 +77,7 @@ export function TestGuide({ test }: { test: TestDefinition }) {
 
       {test.behaviorNote && (
         <p className={styles.note}>
-          Окремо від суми балів тест питає про поведінкові маркери. {test.behaviorNote}
+          {text.behavior} {test.behaviorNote}
         </p>
       )}
     </section>

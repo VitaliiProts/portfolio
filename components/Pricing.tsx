@@ -1,21 +1,38 @@
-import { plans } from '@/lib/content';
+import type { Lang } from '@/lib/i18n';
+import { getContent } from '@/lib/i18n/content';
 import { formatPrice } from '@/lib/site';
 import { TelegramLink } from './TelegramLink';
 import styles from './Pricing.module.css';
 
-export function Pricing() {
+const t = {
+  uk: {
+    eyebrow: 'Сесії та оплата',
+    title: 'Прозорі ціни',
+    lead: 'Без прихованих платежів. Оплата — за добу до зустрічі: так ваш час закріплюється в розкладі. Плани змінилися? Просто напишіть мені не пізніше ніж за 24 години.',
+    cta: 'Записатися',
+  },
+  ru: {
+    eyebrow: 'Сессии и оплата',
+    title: 'Прозрачные цены',
+    lead: 'Без скрытых платежей. Оплата — за сутки до встречи: так ваше время закрепляется в расписании. Планы изменились? Просто напишите мне не позже чем за 24 часа.',
+    cta: 'Записаться',
+  },
+} satisfies Record<Lang, Record<string, string>>;
+
+export function Pricing({ lang = 'uk' }: { lang?: Lang }) {
+  const text = t[lang];
+  const { plans } = getContent(lang);
+
   return (
     <section className={styles.pricing} id="pricing" aria-labelledby="pricing-title">
       <div className="wrap">
         <div className={styles.head}>
-          <p className="eyebrow">Сесії та оплата</p>
+          <p className="eyebrow">{text.eyebrow}</p>
           <h2 id="pricing-title">
-            Прозорі ціни<span className="dot">.</span>
+            {text.title}
+            <span className="dot">.</span>
           </h2>
-          <p className="lead">
-            Без прихованих платежів. Оплата — за добу до зустрічі: так ваш час закріплюється в
-            розкладі. Плани змінилися? Просто напишіть мені не пізніше ніж за 24 години.
-          </p>
+          <p className="lead">{text.lead}</p>
         </div>
 
         <div className={styles.grid}>
@@ -39,7 +56,7 @@ export function Pricing() {
                 source={plan.ctaSource}
                 className={`btn ${plan.featured ? 'btn-fill' : 'btn-line'}`}
               >
-                Записатися
+                {text.cta}
               </TelegramLink>
             </div>
           ))}

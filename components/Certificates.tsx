@@ -1,19 +1,35 @@
 import Image from 'next/image';
-import { certificates } from '@/lib/content';
+import type { Lang } from '@/lib/i18n';
+import { getContent } from '@/lib/i18n/content';
 import styles from './Certificates.module.css';
 
-export function Certificates() {
+const t = {
+  uk: {
+    eyebrow: 'Освіта та підвищення кваліфікації',
+    title: 'Сертифікати',
+    lead: 'Документи про навчання з гештальт-терапії, РХП, психіатрії, тривоги та роботи з травмою.',
+  },
+  ru: {
+    eyebrow: 'Образование и повышение квалификации',
+    title: 'Сертификаты',
+    lead: 'Документы об обучении гештальт-терапии, работе с РПП, психиатрии, тревогой и травмой.',
+  },
+} satisfies Record<Lang, Record<string, string>>;
+
+export function Certificates({ lang = 'uk' }: { lang?: Lang }) {
+  const text = t[lang];
+  const { certificates } = getContent(lang);
+
   return (
     <section className={styles.certs} id="certs" aria-labelledby="certs-title">
       <div className="wrap">
         <div className={styles.head}>
-          <p className="eyebrow">Освіта та підвищення кваліфікації</p>
+          <p className="eyebrow">{text.eyebrow}</p>
           <h2 id="certs-title">
-            Сертифікати<span className="dot">.</span>
+            {text.title}
+            <span className="dot">.</span>
           </h2>
-          <p className="lead">
-            Документи про навчання з гештальт-терапії, РХП, психіатрії, тривоги та роботи з травмою.
-          </p>
+          <p className="lead">{text.lead}</p>
         </div>
 
         <div className={styles.grid}>

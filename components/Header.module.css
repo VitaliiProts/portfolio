@@ -128,3 +128,46 @@
     margin-left: auto;
   }
 }
+
+/* Перемикач мов: поточна мова — рамкою, інша — посиланням. */
+.langs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--cream);
+}
+
+.langCurrent,
+.langLink {
+  padding: 4px 7px;
+  border-radius: 6px;
+  line-height: 1;
+}
+
+.langCurrent {
+  font-weight: 500;
+  border: 1px solid rgba(250, 241, 235, 0.35);
+}
+
+.langLink {
+  color: var(--cream);
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+
+.langLink:hover {
+  opacity: 1;
+}
+
+@media (max-width: 1100px) {
+  .langs {
+    margin-left: auto;
+  }
+
+  .langs ~ .burger {
+    margin-left: 0;
+  }
+}

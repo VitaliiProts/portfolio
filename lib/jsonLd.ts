@@ -1,7 +1,14 @@
-import { articlePath, articlesHubPath, type ArticleDefinition, visibleArticles } from './articles';
-import { certificates, faq, plans } from './content';
-import { aboutPath, prices, site } from './site';
-import { tests, testPath, testsHubPath } from './tests';
+import {
+  articlePath,
+  articlesHubPathFor,
+  type ArticleDefinition,
+  visibleArticles,
+} from './articles';
+import { type Lang, localeInfo, localePath } from './i18n';
+import { getContent } from './i18n/content';
+import { homeTitle } from './rootMetadata';
+import { aboutPath, prices, site, siteText } from './site';
+import { testPath, testsHubPathFor, visibleTests } from './tests';
 import { testFaq } from './tests/faq';
 import type { TestDefinition } from './tests/types';
 import { getTopic, topicPath } from './topics';
@@ -10,41 +17,55 @@ import type { TopicDefinition } from './topics/types';
 /**
  * JSON-LD будується з тих самих даних, що й розмітка сторінки,
  * тому структуровані дані не розходяться з контентом.
+ *
+ * Людина й практика — одні й ті самі в усіх мовних версіях, тож їхні @id
+ * спільні: модель бачить один вузол, описаний двома мовами, а не двох
+ * однойменних фахівчинь. WebSite і сторінки — свої для кожної мови.
  */
 const personId = `${site.url}/#kristel`;
 const practiceId = `${site.url}/#practice`;
-const websiteId = `${site.url}/#website`;
 
-const kyivAddress = {
-  '@type': 'PostalAddress',
-  addressLocality: 'Київ',
-  addressCountry: 'UA',
-} as const;
+/** Мови, якими Крістель консультує. */
+const workingLanguages = ['uk', 'ru'] as const;
 
-const areaServed = [
-  { '@type': 'City', name: 'Київ' },
-  { '@type': 'Country', name: 'Україна' },
-] as const;
+function abs(path: string): string {
+  return `${site.url}${path === '/' ? '' : path}`;
+}
 
-/**
- * Повний опис фахівчині: на головній і на /about. Освіту й сертифікати беремо з
- * `lib/content.ts`, звідки їх рендерять сторінки, — розмітка не відстає від тексту.
- */
-function personNode() {
-  return {
-    '@type': 'Person',
-    '@id': personId,
-    name: site.shortName,
-    alternateName: site.latinName,
-    jobTitle: site.jobTitle,
-    description:
+function websiteId(lang: Lang): string {
+  return `${abs(localePath(lang, '/'))}/#website`.replace('//#', '/#');
+}
+
+type LdTexts = {
+  city: string;
+  country: string;
+  personDescription: string;
+  knowsAbout: readonly string[];
+  university: string;
+  gestaltUniversity: string;
+  degree: string;
+  practiceName: string;
+  practiceDescription: string;
+  contactType: string;
+  catalog: string;
+  serviceType: string;
+  home: string;
+  about: string;
+  aboutName: (name: string) => string;
+  tests: string;
+  testsHubName: string;
+  testsHubDescription: string;
+  articles: string;
+  articlesHubName: string;
+  articlesHubDescription: (name: string) => string;
+};
+
+const texts: Record<Lang, LdTexts> = {
+  uk: {
+    city: 'Київ',
+    country: 'Україна',
+    personDescription:
       'Психолог, гештальт-терапевт у процесі сертифікації, фахівець з розладів харчової поведінки. 8+ років у психотерапії. Працює з дорослими та підлітками онлайн і в центрі Києва.',
-    image: `${site.url}${site.ogImage}`,
-    url: `${site.url}${aboutPath}`,
-    sameAs: site.sameAs,
-    worksFor: { '@id': practiceId },
-    workLocation: { '@type': 'Place', address: kyivAddress },
-    knowsLanguage: site.lang,
     knowsAbout: [
       'Розлади харчової поведінки',
       'Анорексія',
@@ -56,23 +77,110 @@ function personNode() {
       'Гештальт-терапія',
       'Тілесно-орієнтована терапія',
     ],
+    university: 'Київський національний університет імені Тараса Шевченка',
+    gestaltUniversity: 'Київський Гештальт Університет',
+    degree: 'Бакалавр, спеціальність «Психологія»',
+    practiceName: 'психологічна практика',
+    practiceDescription:
+      'Індивідуальна та підліткова психотерапія з фокусом на РХП, тривозі та панічних атаках. Гештальт-підхід. Сесії онлайн і очно в центрі Києва.',
+    contactType: 'Запис на консультацію',
+    catalog: 'Сесії психолога',
+    serviceType: 'Психотерапія',
+    home: 'Головна',
+    about: 'Про мене',
+    aboutName: (name) => `Про психолога ${name}`,
+    tests: 'Тести',
+    testsHubName: 'Психологічні тести онлайн',
+    testsHubDescription:
+      'Безкоштовні скринінгові тести на тривожність, депресію, ОКР, розлади харчової поведінки та тип привʼязаності.',
+    articles: 'Статті',
+    articlesHubName: 'Статті психолога',
+    articlesHubDescription: (name) =>
+      `Статті про розлади харчової поведінки, тривожність, привʼязаність і гештальт-терапію від психолога ${name}.`,
+  },
+  ru: {
+    city: 'Киев',
+    country: 'Украина',
+    personDescription:
+      'Психолог, гештальт-терапевт в процессе сертификации, специалист по расстройствам пищевого поведения. 8+ лет в психотерапии. Работает со взрослыми и подростками онлайн и в центре Киева.',
+    knowsAbout: [
+      'Расстройства пищевого поведения',
+      'Анорексия',
+      'Булимия',
+      'Компульсивное переедание',
+      'Тревожные расстройства',
+      'Панические атаки',
+      'Подростковая психотерапия',
+      'Гештальт-терапия',
+      'Телесно-ориентированная терапия',
+    ],
+    university: 'Киевский национальный университет имени Тараса Шевченко',
+    gestaltUniversity: 'Киевский Гештальт Университет',
+    degree: 'Бакалавр, специальность «Психология»',
+    practiceName: 'психологическая практика',
+    practiceDescription:
+      'Индивидуальная и подростковая психотерапия с фокусом на РПП, тревоге и панических атаках. Гештальт-подход. Сессии онлайн и очно в центре Киева.',
+    contactType: 'Запись на консультацию',
+    catalog: 'Сессии психолога',
+    serviceType: 'Психотерапия',
+    home: 'Главная',
+    about: 'Обо мне',
+    aboutName: (name) => `О психологе ${name}`,
+    tests: 'Тесты',
+    testsHubName: 'Психологические тесты онлайн',
+    testsHubDescription:
+      'Бесплатные скрининговые тесты на тревожность, депрессию, ОКР, расстройства пищевого поведения и тип привязанности.',
+    articles: 'Статьи',
+    articlesHubName: 'Статьи психолога',
+    articlesHubDescription: (name) =>
+      `Статьи о расстройствах пищевого поведения, тревожности, привязанности и гештальт-терапии от психолога ${name}.`,
+  },
+};
+
+function address(lang: Lang) {
+  return { '@type': 'PostalAddress', addressLocality: texts[lang].city, addressCountry: 'UA' } as const;
+}
+
+function areaServed(lang: Lang) {
+  return [
+    { '@type': 'City', name: texts[lang].city },
+    { '@type': 'Country', name: texts[lang].country },
+  ] as const;
+}
+
+/**
+ * Повний опис фахівчині: на головній і на /about. Освіту й сертифікати беремо з
+ * `lib/content*.ts`, звідки їх рендерять сторінки, — розмітка не відстає від тексту.
+ */
+function personNode(lang: Lang) {
+  const t = texts[lang];
+  const { certificates } = getContent(lang);
+
+  return {
+    '@type': 'Person',
+    '@id': personId,
+    name: siteText[lang].shortName,
+    alternateName: site.latinName,
+    jobTitle: siteText[lang].jobTitle,
+    description: t.personDescription,
+    image: `${site.url}${site.ogImage}`,
+    url: abs(localePath(lang, aboutPath)),
+    sameAs: site.sameAs,
+    worksFor: { '@id': practiceId },
+    workLocation: { '@type': 'Place', address: address(lang) },
+    knowsLanguage: workingLanguages,
+    knowsAbout: t.knowsAbout,
     alumniOf: [
-      {
-        '@type': 'CollegeOrUniversity',
-        name: 'Київський національний університет імені Тараса Шевченка',
-      },
-      { '@type': 'EducationalOrganization', name: 'Київський Гештальт Університет' },
+      { '@type': 'CollegeOrUniversity', name: t.university },
+      { '@type': 'EducationalOrganization', name: t.gestaltUniversity },
     ],
     // Гештальт-сертифікат навмисно не тут: він ще в процесі, а hasCredential — це вже отримане.
     hasCredential: [
       {
         '@type': 'EducationalOccupationalCredential',
-        name: 'Бакалавр, спеціальність «Психологія»',
+        name: t.degree,
         credentialCategory: 'degree',
-        recognizedBy: {
-          '@type': 'CollegeOrUniversity',
-          name: 'Київський національний університет імені Тараса Шевченка',
-        },
+        recognizedBy: { '@type': 'CollegeOrUniversity', name: t.university },
       },
       ...certificates.map((cert) => ({
         '@type': 'EducationalOccupationalCredential',
@@ -85,57 +193,61 @@ function personNode() {
   };
 }
 
-export function buildJsonLd() {
+export function buildJsonLd(lang: Lang = 'uk') {
+  const t = texts[lang];
+  const { faq, plans } = getContent(lang);
+  const home = abs(localePath(lang, '/'));
+  const inLanguage = localeInfo[lang].htmlLang;
+
   return {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'WebSite',
-        '@id': websiteId,
-        url: site.url,
-        name: site.name,
-        inLanguage: site.lang,
+        '@id': websiteId(lang),
+        url: home,
+        name: siteText[lang].name,
+        inLanguage,
         publisher: { '@id': personId },
       },
       {
         '@type': 'WebPage',
-        '@id': `${site.url}/#webpage`,
-        url: site.url,
-        name: 'Психолог з РХП — терапія анорексії, булімії, тривоги',
-        inLanguage: site.lang,
-        isPartOf: { '@id': websiteId },
+        '@id': `${home}#webpage`.replace(`${site.url}#`, `${site.url}/#`),
+        url: home,
+        name: homeTitle(lang),
+        inLanguage,
+        isPartOf: { '@id': websiteId(lang) },
         about: { '@id': personId },
         dateModified: site.updatedAt,
       },
-      personNode(),
+      personNode(lang),
       {
         // provider, availableLanguage і serviceType — властивості Service, а не
         // організації; для ProfessionalService правильні founder і knowsLanguage.
         '@type': 'ProfessionalService',
         '@id': practiceId,
-        name: `${site.shortName} — психологічна практика`,
-        url: site.url,
+        name: `${siteText[lang].shortName} — ${t.practiceName}`,
+        url: home,
         image: `${site.url}${site.ogImage}`,
-        description:
-          'Індивідуальна та підліткова психотерапія з фокусом на РХП, тривозі та панічних атаках. Гештальт-підхід. Сесії онлайн і очно в центрі Києва.',
+        description: t.practiceDescription,
         founder: { '@id': personId },
         employee: { '@id': personId },
-        address: kyivAddress,
-        areaServed,
-        knowsLanguage: site.lang,
+        address: address(lang),
+        areaServed: areaServed(lang),
+        knowsLanguage: workingLanguages,
         priceRange: `₴${prices.individual}-₴${prices.teenPair}`,
         currenciesAccepted: 'UAH',
         sameAs: [site.instagramUrl, site.telegramUrl],
         contactPoint: {
           '@type': 'ContactPoint',
-          contactType: 'Запис на консультацію',
+          contactType: t.contactType,
           url: site.telegramUrl,
-          availableLanguage: site.lang,
-          areaServed,
+          availableLanguage: workingLanguages,
+          areaServed: areaServed(lang),
         },
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
-          name: 'Сесії психолога',
+          name: t.catalog,
           itemListElement: plans.map((plan) => ({
             '@type': 'Offer',
             price: String(plan.price),
@@ -144,16 +256,16 @@ export function buildJsonLd() {
             itemOffered: {
               '@type': 'Service',
               name: plan.title,
-              serviceType: 'Психотерапія',
+              serviceType: t.serviceType,
               provider: { '@id': practiceId },
-              areaServed,
+              areaServed: areaServed(lang),
             },
           })),
         },
       },
       {
         '@type': 'FAQPage',
-        '@id': `${site.url}/#faq`,
+        '@id': `${home}#faq`.replace(`${site.url}#`, `${site.url}/#`),
         mainEntity: faq.map((item) => ({
           '@type': 'Question',
           name: item.question,
@@ -165,8 +277,10 @@ export function buildJsonLd() {
 }
 
 /** Сторінка «Про мене»: ProfilePage з повним Person, як радить Google для профілів. */
-export function buildAboutJsonLd() {
-  const url = `${site.url}${aboutPath}`;
+export function buildAboutJsonLd(lang: Lang = 'uk') {
+  const t = texts[lang];
+  const path = localePath(lang, aboutPath);
+  const url = abs(path);
 
   return {
     '@context': 'https://schema.org',
@@ -175,61 +289,68 @@ export function buildAboutJsonLd() {
         '@type': 'ProfilePage',
         '@id': `${url}#page`,
         url,
-        name: `Про психолога ${site.shortName}`,
-        inLanguage: site.lang,
-        isPartOf: { '@id': websiteId },
+        name: t.aboutName(siteText[lang].shortName),
+        inLanguage: localeInfo[lang].htmlLang,
+        isPartOf: { '@id': websiteId(lang) },
         dateModified: site.updatedAt,
         mainEntity: { '@id': personId },
       },
-      breadcrumbs([{ name: 'Про мене', path: aboutPath }]),
-      personNode(),
+      breadcrumbs(lang, [{ name: t.about, path }]),
+      personNode(lang),
     ],
   };
 }
 
-function breadcrumbs(trail: readonly { name: string; path: string }[]) {
+/** `trail` — уже мовні шляхи. */
+function breadcrumbs(lang: Lang, trail: readonly { name: string; path: string }[]) {
   return {
     '@type': 'BreadcrumbList',
-    itemListElement: [{ name: 'Головна', path: '/' }, ...trail].map((item, position) => ({
-      '@type': 'ListItem',
-      position: position + 1,
-      name: item.name,
-      item: `${site.url}${item.path === '/' ? '' : item.path}`,
-    })),
+    itemListElement: [{ name: texts[lang].home, path: localePath(lang, '/') }, ...trail].map(
+      (item, position) => ({
+        '@type': 'ListItem',
+        position: position + 1,
+        name: item.name,
+        item: abs(item.path),
+      }),
+    ),
   };
 }
 
-export function buildTestsHubJsonLd() {
+export function buildTestsHubJsonLd(lang: Lang = 'uk') {
+  const t = texts[lang];
+  const hub = testsHubPathFor(lang);
+
   return {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'CollectionPage',
-        '@id': `${site.url}${testsHubPath}#page`,
-        url: `${site.url}${testsHubPath}`,
-        name: 'Психологічні тести онлайн',
-        description:
-          'Безкоштовні скринінгові тести на тривожність, депресію, ОКР, розлади харчової поведінки та тип привʼязаності.',
-        inLanguage: site.lang,
+        '@id': `${abs(hub)}#page`,
+        url: abs(hub),
+        name: t.testsHubName,
+        description: t.testsHubDescription,
+        inLanguage: localeInfo[lang].htmlLang,
         author: kristelRef,
         mainEntity: {
           '@type': 'ItemList',
-          itemListElement: tests.map((test, position) => ({
+          itemListElement: visibleTests(lang).map((test, position) => ({
             '@type': 'ListItem',
             position: position + 1,
             name: test.title,
-            url: `${site.url}${testPath(test.slug)}`,
+            url: abs(testPath(test.slug, lang)),
           })),
         },
       },
-      breadcrumbs([{ name: 'Тести', path: testsHubPath }]),
-      kristelNode(),
+      breadcrumbs(lang, [{ name: t.tests, path: hub }]),
+      kristelNode(lang),
     ],
   };
 }
 
-export function buildTestJsonLd(test: TestDefinition) {
-  const url = `${site.url}${testPath(test.slug)}`;
+export function buildTestJsonLd(test: TestDefinition, lang: Lang = 'uk') {
+  const t = texts[lang];
+  const path = testPath(test.slug, lang);
+  const url = abs(path);
 
   return {
     '@context': 'https://schema.org',
@@ -240,24 +361,24 @@ export function buildTestJsonLd(test: TestDefinition) {
         url,
         name: test.title,
         description: test.metaDescription,
-        inLanguage: site.lang,
+        inLanguage: localeInfo[lang].htmlLang,
         author: kristelRef,
         about: test.source,
       },
-      breadcrumbs([
-        { name: 'Тести', path: testsHubPath },
-        { name: test.title, path: testPath(test.slug) },
+      breadcrumbs(lang, [
+        { name: t.tests, path: testsHubPathFor(lang) },
+        { name: test.title, path },
       ]),
       {
         '@type': 'FAQPage',
         '@id': `${url}#faq`,
-        mainEntity: testFaq(test).map((item) => ({
+        mainEntity: testFaq(test, lang).map((item) => ({
           '@type': 'Question',
           name: item.question,
           acceptedAnswer: { '@type': 'Answer', text: item.answer },
         })),
       },
-      kristelNode(),
+      kristelNode(lang),
     ],
   };
 }
@@ -266,16 +387,11 @@ export function buildTestJsonLd(test: TestDefinition) {
  * MedicalWebPage навмисно не використовуємо: вона передбачає reviewedBy й
  * lastReviewed від медичного рецензента, якого в практики немає.
  */
-export function buildTopicJsonLd(topic: TopicDefinition) {
-  const url = `${site.url}${topicPath(topic.slug)}`;
-  const parent = topic.parent ? getTopic(topic.parent) : undefined;
-
-  const trail = parent
-    ? [
-        { name: parent.h1, path: topicPath(parent.slug) },
-        { name: topic.h1, path: topicPath(topic.slug) },
-      ]
-    : [{ name: topic.h1, path: topicPath(topic.slug) }];
+export function buildTopicJsonLd(topic: TopicDefinition, lang: Lang = 'uk') {
+  const url = abs(topicPath(topic.slug, lang));
+  const parent = topic.parent ? getTopic(topic.parent, lang) : undefined;
+  const own = { name: topic.h1, path: topicPath(topic.slug, lang) };
+  const trail = parent ? [{ name: parent.h1, path: topicPath(parent.slug, lang) }, own] : [own];
 
   return {
     '@context': 'https://schema.org',
@@ -286,13 +402,13 @@ export function buildTopicJsonLd(topic: TopicDefinition) {
         url,
         name: topic.h1,
         description: topic.description,
-        inLanguage: site.lang,
+        inLanguage: localeInfo[lang].htmlLang,
         // updatedAt зберігається як YYYY-MM-DD — валідний ISO 8601 для schema.org.
         dateModified: topic.updatedAt,
         author: kristelRef,
         about: { '@type': 'MedicalCondition', name: topic.h1 },
       },
-      breadcrumbs(trail),
+      breadcrumbs(lang, trail),
       {
         '@type': 'FAQPage',
         '@id': `${url}#faq`,
@@ -302,7 +418,7 @@ export function buildTopicJsonLd(topic: TopicDefinition) {
           acceptedAnswer: { '@type': 'Answer', text: item.answer },
         })),
       },
-      kristelNode(),
+      kristelNode(lang),
     ],
   };
 }
@@ -315,7 +431,7 @@ export function buildTopicJsonLd(topic: TopicDefinition) {
  * Теми й тести посилаються на ту саму сутність: увесь контент сайту має одного
  * автора, і модель повинна бачити це як один вузол, а не кілька однойменних.
  */
-const kristelRef = { '@id': `${site.url}/#kristel` } as const;
+const kristelRef = { '@id': personId } as const;
 
 /**
  * Саме посилання @id у графі не розвʼязується: повний Person лежить на
@@ -324,33 +440,34 @@ const kristelRef = { '@id': `${site.url}/#kristel` } as const;
  * імʼя, посада й sameAs. Для парсера це один вузол, описаний двічі, а не два
  * різні автори; докладні дані (освіта, knowsAbout) лишаються на головній.
  */
-function kristelNode() {
+function kristelNode(lang: Lang) {
   return {
     '@type': 'Person',
-    '@id': `${site.url}/#kristel`,
-    name: site.shortName,
+    '@id': personId,
+    name: siteText[lang].shortName,
     alternateName: site.latinName,
-    jobTitle: site.jobTitle,
-    url: `${site.url}${aboutPath}`,
+    jobTitle: siteText[lang].jobTitle,
+    url: abs(localePath(lang, aboutPath)),
     image: `${site.url}${site.ogImage}`,
     sameAs: site.sameAs,
   };
 }
 
-export function buildArticlesHubJsonLd() {
-  const articles = visibleArticles();
+export function buildArticlesHubJsonLd(lang: Lang = 'uk') {
+  const t = texts[lang];
+  const hub = articlesHubPathFor(lang);
+  const articles = visibleArticles(lang);
 
   return {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'CollectionPage',
-        '@id': `${site.url}${articlesHubPath}#page`,
-        url: `${site.url}${articlesHubPath}`,
-        name: 'Статті психолога',
-        description:
-          'Статті про розлади харчової поведінки, тривожність, привʼязаність і гештальт-терапію від психолога Крістель Кравець.',
-        inLanguage: site.lang,
+        '@id': `${abs(hub)}#page`,
+        url: abs(hub),
+        name: t.articlesHubName,
+        description: t.articlesHubDescription(siteText[lang].shortName),
+        inLanguage: localeInfo[lang].htmlLang,
         author: kristelRef,
         mainEntity: {
           '@type': 'ItemList',
@@ -358,20 +475,22 @@ export function buildArticlesHubJsonLd() {
             '@type': 'ListItem',
             position: position + 1,
             name: article.h1,
-            url: `${site.url}${articlePath(article.slug)}`,
+            url: abs(articlePath(article.slug, lang)),
           })),
         },
       },
-      breadcrumbs([{ name: 'Статті', path: articlesHubPath }]),
-      kristelNode(),
+      breadcrumbs(lang, [{ name: t.articles, path: hub }]),
+      kristelNode(lang),
     ],
   };
 }
 
-export function buildArticleJsonLd(article: ArticleDefinition) {
-  const url = `${site.url}${articlePath(article.slug)}`;
+export function buildArticleJsonLd(article: ArticleDefinition, lang: Lang = 'uk') {
+  const t = texts[lang];
+  const path = articlePath(article.slug, lang);
+  const url = abs(path);
   const about = article.topics
-    .map((slug) => getTopic(slug))
+    .map((slug) => getTopic(slug, lang))
     .filter((topic) => topic !== undefined)
     .map((topic) => ({ '@type': 'Thing', name: topic.h1 }));
 
@@ -388,7 +507,7 @@ export function buildArticleJsonLd(article: ArticleDefinition) {
         // Дати зберігаються як YYYY-MM-DD — валідний ISO 8601 для schema.org.
         datePublished: article.publishedAt,
         dateModified: article.updatedAt,
-        inLanguage: site.lang,
+        inLanguage: localeInfo[lang].htmlLang,
         author: kristelRef,
         publisher: kristelRef,
         image: `${site.url}${site.ogImage}`,
@@ -396,9 +515,9 @@ export function buildArticleJsonLd(article: ArticleDefinition) {
         // коли стаття справді привʼязана до видимих тем.
         ...(about.length > 0 ? { about } : {}),
       },
-      breadcrumbs([
-        { name: 'Статті', path: articlesHubPath },
-        { name: article.h1, path: articlePath(article.slug) },
+      breadcrumbs(lang, [
+        { name: t.articles, path: articlesHubPathFor(lang) },
+        { name: article.h1, path },
       ]),
       {
         '@type': 'FAQPage',
@@ -409,7 +528,7 @@ export function buildArticleJsonLd(article: ArticleDefinition) {
           acceptedAnswer: { '@type': 'Answer', text: item.answer },
         })),
       },
-      kristelNode(),
+      kristelNode(lang),
     ],
   };
 }

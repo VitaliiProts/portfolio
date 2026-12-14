@@ -22,6 +22,7 @@ import { faq as siteFaq } from '../lib/content';
 import { aboutPath, anchorSectionIds, maxTitleLength, sectionHref, sectionIds } from '../lib/site';
 import { testPath, testSlugs, testsHubPath } from '../lib/tests';
 import { topics } from '../lib/topics';
+import { checkArticlesParity, report } from './i18n-parity';
 
 const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const RESERVED_SLUGS: readonly string[] = [...sectionIds, 'tests', 'articles'];
@@ -246,6 +247,8 @@ for (const article of articles.filter((item) => includeDrafts || item.published)
 
   console.log(`ok   ${at}: ${words} слів, ${article.faq.length} FAQ`);
 }
+
+failures += report('переклади статей', checkArticlesParity());
 
 console.log(
   failures === 0
