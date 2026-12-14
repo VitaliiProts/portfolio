@@ -1,4 +1,7 @@
-import { Cormorant_Garamond, Jost } from 'next/font/google';
+import { Cormorant_Garamond } from 'next/font/google';
+// Окремий імпорт навмисно: Turbopack на Vercel не збирає два шрифти з одного
+// імпорту next/font/google (див. коміт 6f78a8d). Не обʼєднуйте ці рядки.
+import { Jost } from 'next/font/google';
 
 /**
  * Шрифти — спільні для кореневих layout-ів усіх мовних версій. next/font
