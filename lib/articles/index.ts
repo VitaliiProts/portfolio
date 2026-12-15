@@ -21,6 +21,10 @@ import { intrusiveThoughts } from './intrusive-thoughts';
 import { orthorexia } from './orthorexia';
 import { panicAttackWhatToDo } from './panic-attack-what-to-do';
 import { psychologistPsychotherapistPsychiatrist } from './psychologist-psychotherapist-psychiatrist';
+import { anxietyDepression } from './anxiety-depression';
+import { gad7Results } from './gad-7-results';
+import { ocd } from './ocd';
+import { eatingDisorderTreatment } from './eating-disorder-treatment';
 import { articlesRu } from './ru';
 import { teenAnxiety } from './teen-anxiety';
 import type { ArticleDefinition } from './types';
@@ -50,6 +54,10 @@ export const articles: readonly ArticleDefinition[] = [
   howToChoosePsychologist,
   beckDepressionTest,
   depressionSigns,
+  anxietyDepression,
+  gad7Results,
+  ocd,
+  eatingDisorderTreatment,
 ];
 
 const byLang: Record<Lang, readonly ArticleDefinition[]> = { uk: articles, ru: articlesRu };

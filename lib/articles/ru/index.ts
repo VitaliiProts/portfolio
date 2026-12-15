@@ -22,6 +22,10 @@ import { psychologistPsychotherapistPsychiatristRu } from './psychologist-psycho
 import { howToChoosePsychologistRu } from './how-to-choose-psychologist';
 import { beckDepressionTestRu } from './beck-depression-test';
 import { depressionSignsRu } from './depression-signs';
+import { anxietyDepressionRu } from './anxiety-depression';
+import { gad7ResultsRu } from './gad-7-results';
+import { ocdRu } from './ocd';
+import { eatingDisorderTreatmentRu } from './eating-disorder-treatment';
 
 /**
  * Русские версии статей — те же slug, что и в украинском реестре, и тот же
@@ -52,4 +56,8 @@ export const articlesRu: readonly ArticleDefinition[] = [
   howToChoosePsychologistRu,
   beckDepressionTestRu,
   depressionSignsRu,
+  anxietyDepressionRu,
+  gad7ResultsRu,
+  ocdRu,
+  eatingDisorderTreatmentRu,
 ];
