@@ -28,6 +28,15 @@ const practiceId = `${site.url}/#practice`;
 /** Мови, якими Крістель консультує. */
 const workingLanguages = ['uk', 'ru'] as const;
 
+/**
+ * Google вимагає для dateModified/datePublished повний ISO 8601 date-time з часовою зоною
+ * (для ProfilePage дата без часу — «Недійсне значення дати й часу»). Дати в контенті
+ * зберігаються як 'YYYY-MM-DD', тож додаємо час і зону Києва.
+ */
+function isoDateTime(date: string): string {
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T09:00:00+02:00` : date;
+}
+
 function abs(path: string): string {
   return `${site.url}${path === '/' ? '' : path}`;
 }
@@ -218,7 +227,7 @@ export function buildJsonLd(lang: Lang = 'uk') {
         inLanguage,
         isPartOf: { '@id': websiteId(lang) },
         about: { '@id': personId },
-        dateModified: site.updatedAt,
+        dateModified: isoDateTime(site.updatedAt),
       },
       personNode(lang),
       {
@@ -292,7 +301,7 @@ export function buildAboutJsonLd(lang: Lang = 'uk') {
         name: t.aboutName(siteText[lang].shortName),
         inLanguage: localeInfo[lang].htmlLang,
         isPartOf: { '@id': websiteId(lang) },
-        dateModified: site.updatedAt,
+        dateModified: isoDateTime(site.updatedAt),
         mainEntity: { '@id': personId },
       },
       breadcrumbs(lang, [{ name: t.about, path }]),
@@ -404,7 +413,7 @@ export function buildTopicJsonLd(topic: TopicDefinition, lang: Lang = 'uk') {
         description: topic.description,
         inLanguage: localeInfo[lang].htmlLang,
         // updatedAt зберігається як YYYY-MM-DD — валідний ISO 8601 для schema.org.
-        dateModified: topic.updatedAt,
+        dateModified: isoDateTime(topic.updatedAt),
         author: kristelRef,
         about: { '@type': 'MedicalCondition', name: topic.h1 },
       },
@@ -505,8 +514,8 @@ export function buildArticleJsonLd(article: ArticleDefinition, lang: Lang = 'uk'
         url,
         mainEntityOfPage: { '@type': 'WebPage', '@id': `${url}#page` },
         // Дати зберігаються як YYYY-MM-DD — валідний ISO 8601 для schema.org.
-        datePublished: article.publishedAt,
-        dateModified: article.updatedAt,
+        datePublished: isoDateTime(article.publishedAt),
+        dateModified: isoDateTime(article.updatedAt),
         inLanguage: localeInfo[lang].htmlLang,
         author: kristelRef,
         publisher: kristelRef,
