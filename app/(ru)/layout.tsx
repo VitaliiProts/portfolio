@@ -1,5 +1,6 @@
 import { SiteShell } from '@/components/SiteShell';
 import { rootMetadata, rootViewport } from '@/lib/rootMetadata';
+import '../fonts.css';
 import '../globals.css';
 
 /** Кореневий layout російської версії; спільний каркас — у SiteShell. */

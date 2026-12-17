@@ -3,6 +3,7 @@ import { NotFoundPage } from '@/components/pages/NotFoundPage';
 import { SiteShell } from '@/components/SiteShell';
 import { rootMetadata, rootViewport } from '@/lib/rootMetadata';
 import { titleSuffixFor } from '@/lib/site';
+import './fonts.css';
 import './globals.css';
 
 /**
