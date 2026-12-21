@@ -26,6 +26,10 @@ import { anxietyDepressionRu } from './anxiety-depression';
 import { gad7ResultsRu } from './gad-7-results';
 import { ocdRu } from './ocd';
 import { eatingDisorderTreatmentRu } from './eating-disorder-treatment';
+import { generalizedAnxietyDisorderRu } from './generalized-anxiety-disorder';
+import { anxietyDisordersRu } from './anxiety-disorders';
+import { panicAttackCausesRu } from './panic-attack-causes';
+import { ocdInChildrenRu } from './ocd-in-children';
 
 /**
  * Русские версии статей — те же slug, что и в украинском реестре, и тот же
@@ -60,4 +64,8 @@ export const articlesRu: readonly ArticleDefinition[] = [
   gad7ResultsRu,
   ocdRu,
   eatingDisorderTreatmentRu,
+  generalizedAnxietyDisorderRu,
+  anxietyDisordersRu,
+  panicAttackCausesRu,
+  ocdInChildrenRu,
 ];
