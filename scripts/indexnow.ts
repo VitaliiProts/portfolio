@@ -1,7 +1,13 @@
 /**
- * Після продакшн-збірки на Vercel надсилає Bing лише ті адреси, що змінилися.
- * ChatGPT шукає через індекс Bing, тож нові статті потрапляють туди без
- * ручного «Запроса на индексирование».
+ * Перед продакшн-збіркою рахує, які адреси змінилися, і записує їх у
+ * public/indexnow-pending.json. Сам нічого не надсилає.
+ *
+ * Чому не надсилає. Bing приходить за кілька секунд після сповіщення, а нова
+ * версія відкривається на сайті лише після завершення деплою. Раніше адреси
+ * йшли в Bing просто зі збірки: бот заставав 404 з noindex і запамʼятовував
+ * «індексування заборонено» (так сталося з /articles/orthorexia). Тепер файл
+ * виходить разом із деплоєм, а надсилає його scripts/indexnow-submit.ts із
+ * GitHub Actions, коли сайт уже віддає саме цей коміт.
  *
  * Як визначається «змінилося». Під час збірки на сайті ще працює попередній
  * деплой, тож скрипт завантажує його sitemap.xml і порівнює з новим:
@@ -12,22 +18,21 @@
  * Правка тексту без оновлення `updatedAt` сюди не потрапить — дата в даних
  * сторінки і є сигналом «оновлено» і для sitemap, і для Bing.
  *
- * Якщо старий sitemap отримати не вдалося, надсилає всі адреси: зайвий раз
+ * Якщо старий sitemap отримати не вдалося, записує всі адреси: зайвий раз
  * повідомити Bing безпечно, а пропустити нову сторінку — ні.
  *
- * Локальна збірка і превʼю нічого не надсилають. Помилка мережі не валить
- * деплой: сайт уже зібраний, а Bing можна сповістити наступним деплоєм.
+ * Запускається в prebuild, щоб файл лежав у public/ ще до збірки. Локальна
+ * збірка і превʼю його не створюють.
  *
- * Запуск: npx tsx scripts/indexnow.ts
- * Перевірка без надсилання: INDEXNOW_DRY_RUN=1 VERCEL_ENV=production npx tsx scripts/indexnow.ts
+ * Перевірка: VERCEL_ENV=production VERCEL_GIT_COMMIT_SHA=test npx tsx scripts/indexnow.ts
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sitemap from '../app/sitemap';
 import { indexNowKey } from '../lib/indexnow';
 import { canonicalHost } from '../lib/site';
 
-const ENDPOINT = 'https://api.indexnow.org/indexnow';
+const PENDING_FILE = join(process.cwd(), 'public', 'indexnow-pending.json');
 const LIVE_SITEMAP = `https://${canonicalHost}/sitemap.xml`;
 
 /** Те, що порівнюємо між старим і новим sitemap. */
@@ -103,12 +108,17 @@ export function parseSitemapXml(xml: string): Map<string, Snapshot> {
   return result;
 }
 
+interface Change {
+  url: string;
+  reason: 'нова' | 'змінена' | 'видалена';
+}
+
 /** Адреси, про які варто повідомити Bing, з причиною для лога. */
 export function diffSitemaps(
   previous: Map<string, Snapshot>,
   next: Map<string, Snapshot>,
-): { url: string; reason: 'нова' | 'змінена' | 'видалена' }[] {
-  const changes: { url: string; reason: 'нова' | 'змінена' | 'видалена' }[] = [];
+): Change[] {
+  const changes: Change[] = [];
   for (const [url, now] of next) {
     const before = previous.get(url);
     if (!before) changes.push({ url, reason: 'нова' });
@@ -138,6 +148,9 @@ async function fetchLiveSitemap(): Promise<Map<string, Snapshot> | null> {
 }
 
 async function main(): Promise<void> {
+  // Файл із попередньої збірки не має потрапити в цю: там чужий коміт.
+  rmSync(PENDING_FILE, { force: true });
+
   if (process.env.VERCEL_ENV !== 'production') {
     console.log('IndexNow: пропущено (не продакшн-збірка).');
     return;
@@ -152,51 +165,27 @@ async function main(): Promise<void> {
     throw new Error('IndexNow: sitemap порожній');
   }
 
+  const commit = process.env.VERCEL_GIT_COMMIT_SHA ?? null;
+  if (!commit) {
+    console.warn('IndexNow: немає VERCEL_GIT_COMMIT_SHA, GitHub Actions не впізнає деплой.');
+  }
+
   const previous = await fetchLiveSitemap();
-  let urlList: string[];
+  let changes: Change[];
   if (previous) {
-    const changes = diffSitemaps(previous, next);
-    for (const { url, reason } of changes) console.log(`IndexNow: ${reason} — ${url}`);
-    urlList = changes.map((change) => change.url);
+    changes = diffSitemaps(previous, next);
   } else {
-    console.warn('IndexNow: старого sitemap немає, надсилаю всі адреси.');
-    urlList = [...next.keys()];
+    console.warn('IndexNow: старого sitemap немає, записую всі адреси.');
+    changes = [...next.keys()].map((url) => ({ url, reason: 'змінена' }));
   }
 
-  if (urlList.length === 0) {
-    console.log('IndexNow: змін у sitemap немає, нічого не надсилаю.');
-    return;
-  }
-
-  if (process.env.INDEXNOW_DRY_RUN) {
-    console.log(`IndexNow: пробний запуск, надіслав би ${urlList.length} адрес.`);
-    return;
-  }
-
-  let response: Response;
-  try {
-    response = await fetch(ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json; charset=utf-8' },
-      body: JSON.stringify({
-        host: canonicalHost,
-        key: indexNowKey,
-        keyLocation: `https://${canonicalHost}/${indexNowKey}.txt`,
-        urlList,
-      }),
-    });
-  } catch (error) {
-    console.warn('IndexNow: не вдалося звʼязатися з Bing, деплой не зупиняю.', error);
-    return;
-  }
-
-  if (response.ok || response.status === 202) {
-    console.log(`IndexNow: надіслано ${urlList.length} адрес (HTTP ${response.status}).`);
-    return;
-  }
-
-  const body = await response.text();
-  console.warn(`IndexNow: Bing відповів HTTP ${response.status}. ${body}`);
+  // Порожній список теж записуємо: за полем commit видно, що деплой уже на сайті.
+  writeFileSync(
+    PENDING_FILE,
+    `${JSON.stringify({ commit, host: canonicalHost, key: indexNowKey, changes }, null, 2)}\n`,
+  );
+  for (const { url, reason } of changes) console.log(`IndexNow: ${reason} — ${url}`);
+  console.log(`IndexNow: записано ${changes.length} адрес, надсилання — після деплою.`);
 }
 
 // Запуск лише як скрипт: тест імпортує parseSitemapXml і diffSitemaps без побічних дій.

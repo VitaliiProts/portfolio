@@ -1,0 +1,25 @@
+name: IndexNow
+
+# Сповіщає Bing про нові й змінені сторінки після деплою на Vercel.
+# Запуск саме на push, а не на deployment_status: так дія працює незалежно від
+# того, яка гілка в репозиторії типова. Завершення деплою скрипт чекає сам.
+on:
+  push:
+    branches: [main]
+  # Ручний запуск повторно надсилає список деплою, який зараз на сайті.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Надіслати адреси в IndexNow
+        run: node scripts/indexnow-submit.ts ${{ github.event_name == 'workflow_dispatch' && '--current' || '' }}
