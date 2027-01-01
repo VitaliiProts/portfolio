@@ -16,7 +16,7 @@ export const eatingDisorderRelapse: ArticleDefinition = {
     'Чим зрив відрізняється від рецидиву РХП, що його провокує, які ранні сигнали і що робити після зриву людині та її близьким.',
   published: true,
   publishedAt: '2026-11-03',
-  updatedAt: '2026-11-03',
+  updatedAt: '2027-01-02',
   sections: [
     {
       id: 'what-is',
@@ -203,7 +203,7 @@ export const eatingDisorderRelapse: ArticleDefinition = {
       blocks: [
         {
           type: 'paragraph',
-          text: 'Без моралі і без «нуля». Фахівець допомагає розкласти шлях до епізоду на кроки, які можна помітити раніше наступного разу, і повернути ті опори, які вже працювали. Одужання тут не пряма лінія, і хороша терапія це враховує.',
+          text: 'Без моралі і без «нуля». Фахівець допомагає розкласти шлях до епізоду на кроки, які можна помітити раніше наступного разу, і повернути ті опори, які вже працювали. Одужання тут не пряма лінія, і хороша терапія це враховує. Які етапи воно має і чим від нього відрізняється ремісія, описано в статті про [рекавері при РХП](/articles/eating-disorder-recovery).',
         },
         {
           type: 'paragraph',
@@ -239,7 +239,12 @@ export const eatingDisorderRelapse: ArticleDefinition = {
     },
   ],
   topics: ['eating-disorders'],
-  related: ['eating-disorders-types-signs', 'eating-disorder-loved-one', 'emotional-eating'],
+  related: [
+    'eating-disorders-types-signs',
+    'eating-disorder-loved-one',
+    'emotional-eating',
+    'eating-disorder-recovery',
+  ],
   tests: ['eat26'],
   ctaMessage: 'Хочу підтримки після зриву',
 };

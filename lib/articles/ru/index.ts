@@ -30,6 +30,9 @@ import { generalizedAnxietyDisorderRu } from './generalized-anxiety-disorder';
 import { anxietyDisordersRu } from './anxiety-disorders';
 import { panicAttackCausesRu } from './panic-attack-causes';
 import { ocdInChildrenRu } from './ocd-in-children';
+import { avoidantAttachmentRu } from './avoidant-attachment';
+import { anxiousAvoidantAttachmentRu } from './anxious-avoidant-attachment';
+import { eatingDisorderRecoveryRu } from './eating-disorder-recovery';
 
 /**
  * Русские версии статей — те же slug, что и в украинском реестре, и тот же
@@ -68,4 +71,7 @@ export const articlesRu: readonly ArticleDefinition[] = [
   anxietyDisordersRu,
   panicAttackCausesRu,
   ocdInChildrenRu,
+  avoidantAttachmentRu,
+  anxiousAvoidantAttachmentRu,
+  eatingDisorderRecoveryRu,
 ];

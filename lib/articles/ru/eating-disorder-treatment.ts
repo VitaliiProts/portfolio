@@ -12,7 +12,7 @@ export const eatingDisorderTreatmentRu: ArticleDefinition = {
     'Как устроено лечение РПП: команда специалистов, уровни помощи, психотерапия и первый шаг.',
   published: true,
   publishedAt: '2026-12-15',
-  updatedAt: '2026-12-15',
+  updatedAt: '2027-01-02',
   sections: [
     {
       id: 'who-treats',
@@ -101,7 +101,7 @@ export const eatingDisorderTreatmentRu: ArticleDefinition = {
         },
         {
           type: 'paragraph',
-          text: 'При этом заметные изменения приходят раньше, чем завершается лечение: меньше стыда, больше свободы в ежедневных решениях, меньше времени, которое занимают мысли о еде. Срывы на этом пути бывают и не отменяют сделанного. Об этом — в статье [рецидив РПП: почему срывы бывают при выздоровлении](/articles/eating-disorder-relapse).',
+          text: 'При этом заметные изменения приходят раньше, чем завершается лечение: меньше стыда, больше свободы в ежедневных решениях, меньше времени, которое занимают мысли о еде. Срывы на этом пути бывают и не отменяют сделанного. Об этом — в статье [рецидив РПП: почему срывы бывают при выздоровлении](/articles/eating-disorder-relapse). А как выглядит весь путь, от первых сомнений до полного выздоровления, — в статье о [рекавери при РПП](/articles/eating-disorder-recovery).',
         },
       ],
     },
@@ -227,7 +227,12 @@ export const eatingDisorderTreatmentRu: ArticleDefinition = {
     },
   ],
   topics: ['eating-disorders', 'anorexia', 'bulimia', 'binge-eating', 'teens'],
-  related: ['eating-disorders-types-signs', 'eating-disorder-relapse', 'eating-disorder-loved-one'],
+  related: [
+    'eating-disorders-types-signs',
+    'eating-disorder-relapse',
+    'eating-disorder-loved-one',
+    'eating-disorder-recovery',
+  ],
   tests: ['eat26', 'binge-eating'],
   ctaMessage: 'Хочу записаться по поводу лечения РПП',
 };

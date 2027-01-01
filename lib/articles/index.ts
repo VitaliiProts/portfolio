@@ -29,6 +29,9 @@ import { generalizedAnxietyDisorder } from './generalized-anxiety-disorder';
 import { anxietyDisorders } from './anxiety-disorders';
 import { panicAttackCauses } from './panic-attack-causes';
 import { ocdInChildren } from './ocd-in-children';
+import { avoidantAttachment } from './avoidant-attachment';
+import { anxiousAvoidantAttachment } from './anxious-avoidant-attachment';
+import { eatingDisorderRecovery } from './eating-disorder-recovery';
 import { articlesRu } from './ru';
 import { teenAnxiety } from './teen-anxiety';
 import type { ArticleDefinition } from './types';
@@ -66,6 +69,9 @@ export const articles: readonly ArticleDefinition[] = [
   anxietyDisorders,
   panicAttackCauses,
   ocdInChildren,
+  avoidantAttachment,
+  anxiousAvoidantAttachment,
+  eatingDisorderRecovery,
 ];
 
 const byLang: Record<Lang, readonly ArticleDefinition[]> = { uk: articles, ru: articlesRu };

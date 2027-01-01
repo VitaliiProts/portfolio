@@ -12,7 +12,7 @@ export const eatingDisorderRelapseRu: ArticleDefinition = {
     'Чем срыв отличается от рецидива РПП, что его провоцирует, какие ранние сигналы и что делать после срыва человеку и его близким.',
   published: true,
   publishedAt: '2026-11-03',
-  updatedAt: '2026-12-14',
+  updatedAt: '2027-01-02',
   sections: [
     {
       id: 'what-is',
@@ -199,7 +199,7 @@ export const eatingDisorderRelapseRu: ArticleDefinition = {
       blocks: [
         {
           type: 'paragraph',
-          text: 'Без морали и без «нуля». Специалист помогает разложить путь к эпизоду на шаги, которые можно заметить раньше в следующий раз, и вернуть те опоры, которые уже работали. Выздоровление здесь не прямая линия, и хорошая терапия это учитывает.',
+          text: 'Без морали и без «нуля». Специалист помогает разложить путь к эпизоду на шаги, которые можно заметить раньше в следующий раз, и вернуть те опоры, которые уже работали. Выздоровление здесь не прямая линия, и хорошая терапия это учитывает. Какие у него этапы и чем от него отличается ремиссия, описано в статье о [рекавери при РПП](/articles/eating-disorder-recovery).',
         },
         {
           type: 'paragraph',
@@ -235,7 +235,12 @@ export const eatingDisorderRelapseRu: ArticleDefinition = {
     },
   ],
   topics: ['eating-disorders'],
-  related: ['eating-disorders-types-signs', 'eating-disorder-loved-one', 'emotional-eating'],
+  related: [
+    'eating-disorders-types-signs',
+    'eating-disorder-loved-one',
+    'emotional-eating',
+    'eating-disorder-recovery',
+  ],
   tests: ['eat26'],
   ctaMessage: 'Хочу поддержки после срыва',
 };

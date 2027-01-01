@@ -19,7 +19,7 @@ export const eatingDisorderTreatment: ArticleDefinition = {
     'Як влаштоване лікування РХП: команда фахівців, рівні допомоги, психотерапія і перший крок.',
   published: true,
   publishedAt: '2026-12-15',
-  updatedAt: '2026-12-15',
+  updatedAt: '2027-01-02',
   sections: [
     {
       id: 'who-treats',
@@ -108,7 +108,7 @@ export const eatingDisorderTreatment: ArticleDefinition = {
         },
         {
           type: 'paragraph',
-          text: 'Водночас помітні зміни приходять раніше, ніж завершується лікування: менше сорому, більше свободи в щоденних рішеннях, менше часу, який займають думки про їжу. Зриви на цьому шляху бувають і не скасовують зробленого. Про це — у статті [рецидив РХП: чому зриви бувають під час одужання](/articles/eating-disorder-relapse).',
+          text: 'Водночас помітні зміни приходять раніше, ніж завершується лікування: менше сорому, більше свободи в щоденних рішеннях, менше часу, який займають думки про їжу. Зриви на цьому шляху бувають і не скасовують зробленого. Про це — у статті [рецидив РХП: чому зриви бувають під час одужання](/articles/eating-disorder-relapse). А як виглядає весь шлях, від перших сумнівів до повного одужання, — у статті про [рекавері при РХП](/articles/eating-disorder-recovery).',
         },
       ],
     },
@@ -234,7 +234,12 @@ export const eatingDisorderTreatment: ArticleDefinition = {
     },
   ],
   topics: ['eating-disorders', 'anorexia', 'bulimia', 'binge-eating', 'teens'],
-  related: ['eating-disorders-types-signs', 'eating-disorder-relapse', 'eating-disorder-loved-one'],
+  related: [
+    'eating-disorders-types-signs',
+    'eating-disorder-relapse',
+    'eating-disorder-loved-one',
+    'eating-disorder-recovery',
+  ],
   tests: ['eat26', 'binge-eating'],
   ctaMessage: 'Хочу записатися щодо лікування РХП',
 };
