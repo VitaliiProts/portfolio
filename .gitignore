@@ -12,3 +12,5 @@ yarn-error.log*
 !.env.example
 next-env.d.ts
 tsconfig.tsbuildinfo
+# Створює scripts/indexnow.ts під час продакшн-збірки
+public/indexnow-pending.json
