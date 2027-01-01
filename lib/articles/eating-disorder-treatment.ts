@@ -234,7 +234,12 @@ export const eatingDisorderTreatment: ArticleDefinition = {
     },
   ],
   topics: ['eating-disorders', 'anorexia', 'bulimia', 'binge-eating', 'teens'],
-  related: ['eating-disorders-types-signs', 'eating-disorder-relapse', 'eating-disorder-loved-one'],
+  related: [
+    'eating-disorders-types-signs',
+    'eating-disorder-relapse',
+    'eating-disorder-loved-one',
+    'eating-disorder-recovery',
+  ],
   tests: ['eat26', 'binge-eating'],
   ctaMessage: 'Хочу записатися щодо лікування РХП',
 };

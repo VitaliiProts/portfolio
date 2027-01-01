@@ -199,7 +199,12 @@ export const attachmentStyles: ArticleDefinition = {
     },
   ],
   topics: [],
-  related: ['anxious-attachment', 'gestalt-therapy'],
+  related: [
+    'anxious-attachment',
+    'gestalt-therapy',
+    'avoidant-attachment',
+    'anxious-avoidant-attachment',
+  ],
   tests: ['attachment'],
   ctaMessage: 'Хочу записатися щодо привʼязаності та стосунків',
 };

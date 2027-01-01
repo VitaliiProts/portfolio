@@ -195,7 +195,12 @@ export const anxiousAttachment: ArticleDefinition = {
     },
   ],
   topics: [],
-  related: ['attachment-styles', 'anxiety-when-to-get-help'],
+  related: [
+    'attachment-styles',
+    'anxiety-when-to-get-help',
+    'avoidant-attachment',
+    'anxious-avoidant-attachment',
+  ],
   tests: ['attachment'],
   ctaMessage: 'Хочу записатися щодо стосунків і привʼязаності',
 };

@@ -190,7 +190,12 @@ export const attachmentStylesRu: ArticleDefinition = {
     },
   ],
   topics: [],
-  related: ['anxious-attachment', 'gestalt-therapy'],
+  related: [
+    'anxious-attachment',
+    'gestalt-therapy',
+    'avoidant-attachment',
+    'anxious-avoidant-attachment',
+  ],
   tests: ['attachment'],
   ctaMessage: 'Хочу записаться по поводу привязанности и отношений',
 };

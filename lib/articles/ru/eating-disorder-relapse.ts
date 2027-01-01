@@ -235,7 +235,12 @@ export const eatingDisorderRelapseRu: ArticleDefinition = {
     },
   ],
   topics: ['eating-disorders'],
-  related: ['eating-disorders-types-signs', 'eating-disorder-loved-one', 'emotional-eating'],
+  related: [
+    'eating-disorders-types-signs',
+    'eating-disorder-loved-one',
+    'emotional-eating',
+    'eating-disorder-recovery',
+  ],
   tests: ['eat26'],
   ctaMessage: 'Хочу поддержки после срыва',
 };
